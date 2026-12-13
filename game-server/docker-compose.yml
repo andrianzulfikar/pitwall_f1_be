@@ -1,0 +1,18 @@
+# Stack Tier 0 ($0/bulan AWS Free Tier di 1x EC2 t3.micro)
+services:
+  colyseus:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "2567:2567"
+    environment:
+      - NODE_ENV=production
+      - PORT=2567
+      - REDIS_URI=redis://redis:6379
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: redis-server --maxmemory 128mb --maxmemory-policy allkeys-lru
