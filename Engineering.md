@@ -49,8 +49,8 @@
 - Teks pengguna wajib lewat skill `humanizer` tanpa em dash (—) di UI.
 
 ## 9. Testing
-- **FE**: `npx.cmd tsc --noEmit` & `npm.cmd run build` harus bersih tanpa error.
-- **BE**: ⚠️ Belum ada unit test CDK/Lambda (ditambahkan di Fase 0/3).
+- **FE**: `npx.cmd tsc --noEmit`, `npm.cmd run build`, dan `npm.cmd test` (`test/simulation.test.ts`, 4/4 lulus).
+- **BE**: `cd game-server && npx.cmd tsc --noEmit`.
 
 ## 9a. Monitoring & Logging
 - **FE**: `src/core/logger.ts` menyediakan logger terpusat (`debug`, `info`, `warn`, `error`) dengan format JSON terstruktur (`appVersion`, `env`, `requestId`, `message`, tanpa PII) serta penangkap global `window.onerror` dan `window.onunhandledrejection`.
@@ -64,6 +64,7 @@
 ## 11. Tabel Versi
 | Versi FE | Versi BE | Tanggal | Isi |
 |---|---|---|---|
+| `0.0.7` | `0.0.3` | 2026-12-13 | Fase 5: Hardening (rate-limit Colyseus F1, CloudFront CSP/Headers F2, clamp `deserialize` F3, & 4 unit test simulasi). |
 | `0.0.6` | `0.0.2` | 2026-12-13 | Fase 4: 4 sirkuit skala 1:1 FIA (Monza, Monaco, Silverstone, Spa), cuaca hujan, ban `I`/`W`, & Safety Car. |
 | `0.0.5` | `0.0.2` | 2026-12-13 | Fase 3: Live Multiplayer Colyseus (10 tim + spectator), AWS CDK Free Tier ($0/bln), interpolasi 60 FPS, & clearance check pohon. |
 | `0.0.4` | `0.0.1` | 2026-12-13 | Mobile Touch HUD, `OrbitControls` (mouse + mobile touch), PWA manifest, & fix overlap HUD / aspal trek. |
@@ -73,6 +74,7 @@
 ## 12. Log Operasional
 | Tanggal | Aksi | Env | Repo · versi · commit | Hasil | Task Ruflo |
 |---|---|---|---|---|---|
+| 2026-12-13 | ACC Kay Fase 5 Hardening (F1–F4 + unit test), bump FE `0.0.7` / BE `0.0.3`, commit & buka PR ke `main` | local | FE 0.0.7 · BE 0.0.3 | Build OK, 4/4 test lulus, PR dibuka | `#task-1797165572255-pitf5` |
 | 2026-12-13 | ACC Kay Fase 4 (4 sirkuit 1:1 FIA, hujan, ban I/W, Safety Car), bump FE `0.0.6`, commit & buka PR ke `main` | local | FE 0.0.6 · BE 0.0.2 | Build OK, PR dibuka | `#task-1797164079243-pitf4` |
 | 2026-12-13 | ACC Kay Fase 3 Multiplayer + CDK Free Tier, bump FE `0.0.5` / BE `0.0.2`, commit & buka PR ke `main` | local | FE 0.0.5 · BE 0.0.2 | Build FE/BE OK, `/health` & WebSocket teruji, PR dibuka | `#task-1797162912272-pitf3` |
 | 2026-12-13 | ACC Kay Mobile Touch HUD + `OrbitControls`, bump FE `0.0.4`, commit & buka PR ke `main` | local | FE 0.0.4 · BE 0.0.1 | Build OK, PR dibuka | `#task-1797161707070-pitmob` |
