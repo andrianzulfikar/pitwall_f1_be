@@ -55,6 +55,7 @@ const TYRE_WEAR: Record<string, number> = { S: 2.3, M: 1.45, H: 0.95 };
  */
 export class RaceRoom extends Room<RaceState> {
   private readonly pitTimers = new Map<number, number>();
+  private readonly cmdCounts = new Map<string, { count: number; resetAt: number }>();
 
   onCreate(): void {
     this.setState(new RaceState());
@@ -107,6 +108,7 @@ export class RaceRoom extends Room<RaceState> {
   }
 
   onLeave(client: Client): void {
+    this.cmdCounts.delete(client.sessionId);
     const teamIdx = this.state.playerTeams.get(client.sessionId);
     if (teamIdx !== undefined) {
       this.state.playerTeams.delete(client.sessionId);
@@ -123,6 +125,16 @@ export class RaceRoom extends Room<RaceState> {
     client: Client,
     payload: { driverId?: number; action?: string; val?: string }
   ): void {
+    // Rate-limit F1: maksimal 10 command per detik per klien
+    const now = Date.now();
+    const entry = this.cmdCounts.get(client.sessionId);
+    if (!entry || now > entry.resetAt) {
+      this.cmdCounts.set(client.sessionId, { count: 1, resetAt: now + 1000 });
+    } else {
+      entry.count++;
+      if (entry.count > 10) return;
+    }
+
     const teamIdx = this.state.playerTeams.get(client.sessionId);
     if (teamIdx === undefined) return; // Spectator tidak boleh mengirim command
 
