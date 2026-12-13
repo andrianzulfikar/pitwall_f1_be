@@ -1,0 +1,20 @@
+{
+  "name": "pitwall-f1-infra",
+  "version": "0.0.3",
+  "private": true,
+  "scripts": {
+    "build": "tsc",
+    "synth:stg": "cdk synth -c env=stg",
+    "deploy:stg": "cdk deploy PitwallF1-stg -c env=stg --require-approval never --outputs-file cdk-outputs-stg.json",
+    "deploy:prd": "cdk deploy PitwallF1-prd -c env=prd --require-approval never --outputs-file cdk-outputs-prd.json"
+  },
+  "devDependencies": {
+    "aws-cdk": "^2.178.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.7.2"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.178.0",
+    "constructs": "^10.4.2"
+  }
+}
