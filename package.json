@@ -1,0 +1,10 @@
+{
+  "name": "pitwall_f1_be",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Pitwall F1 AWS CDK v2 Backend (Free Tier $0/mo first)",
+  "scripts": {
+    "build": "echo \"CDK TypeScript skeleton ready for Fase 3\"",
+    "test": "echo \"No BE tests yet in Fase 1\""
+  }
+}

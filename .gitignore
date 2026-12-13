@@ -1,0 +1,11 @@
+node_modules/
+dist/
+build/
+cdk.out/
+.env
+.env.*
+deploy.env
+*.pem
+*.key
+*.jks
+.DS_Store

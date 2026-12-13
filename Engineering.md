@@ -1,0 +1,70 @@
+> File ini **identik** di root `pitwall_f1_fe` dan `pitwall_f1_be`. Setiap perubahan dilakukan di kedua salinan.
+
+# Engineering.md — Pitwall F1
+
+## 1. Deskripsi Aplikasi
+**Pitwall F1** adalah game simulasi & manajemen balap Formula 1 3D bergaya diorama *low-poly* yang ringan di browser HTML5/WebGL (Three.js), mendukung mode single-player maupun live online multiplayer di AWS dengan prioritas biaya **\$0/bulan (AWS Free Tier)**.
+
+## 2. Alur Penggunaan per Role
+- **Player (Team Principal / Strategist)**: Masuk (Google Sign-In / Guest) → pilih mode Offline atau Lobby Online → pantau telemetry & atur pace/ERS/pit stop 2 mobil tim → lihat hasil balapan.
+- **Spectator**: Gabung room balap live tanpa slot tim → berpindah 6 preset kamera (`Line`, `Wide`, `Follow`, `Pit`, `Paddock`, `Circuit`).
+- **Admin**: Moderasi room, konfigurasi kalender sirkuit, pantau CloudWatch & biaya AWS.
+
+## 3. Data Flow
+- **Offline / Fase 1**: Browser memuat konfigurasi sirkuit JSON (`src/engine/circuits/monza.json`) → `CircuitBuilder` membangun geometri prosedural + `InstancedMesh` → `SceneManager` merender pada 60 FPS (`< 40` draw calls).
+- **Online (Fase 3)**: Browser ↔ CloudFront/S3 (aset statis) · Browser ↔ Cognito (JWT) · Browser ↔ API Gateway HTTP API + Lambda + DynamoDB · Browser ↔ EC2 `t3.micro` (Caddy SSL + Colyseus + Redis, 10–20 Hz).
+
+## 4. Arsitektur
+- **FE (`pitwall_f1_fe`)**: Vite + TypeScript + Three.js (`src/core/`, `src/engine/`, `src/features/`).
+  - **Fase 1 (`0.0.2` — working tree)**: `src/core/config.ts`, `src/core/logger.ts`, `src/engine/circuits/monza.json`, `src/engine/CircuitBuilder.ts`, `src/engine/SceneManager.ts`, `src/main.ts`, `src/style.css`.
+  - Menerapkan **7 Aturan Anti-Lag Semua Laptop**: `devicePixelRatio <= 1.5` + dynamic scaling, `< 40` draw calls, blob shadow default, `MeshLambertMaterial` + `flatShading: true`, zero-allocation render loop, `.dispose()` + `visibilitychange` auto-pause, dan 3 preset kualitas (`ultra-light`, `balanced`, `high`).
+- **BE (`pitwall_f1_be`)**: Placeholder CDK v2 TypeScript (`0.0.1`). Infrastruktur AWS `stg` & EC2 `t3.micro` Colyseus diaktifkan pada Fase 3.
+
+## 5. Instalasi Tools & Prerequisite
+- Node.js `v24.19.0` (`F:\node24\node.exe`, `npm.cmd`, `npx.cmd`)
+- Git `2.56.0` (`git`)
+- GitHub CLI `2.102.0` (`gh`)
+- AWS CLI (`C:\Program Files\Amazon\AWSCLIV2\aws.exe`) — untuk Fase 3+
+
+## 6. Environment & Konfigurasi
+| Env | Status | Frontend | Backend |
+|---|---|---|---|
+| `local` | Aktif (Fase 1) | `http://localhost:5173` (Vite dev) | — |
+| `stg` | ⚠️ Belum ada (Fase 0/3) | CloudFront + S3 (`pitwall-f1-stg`) | API GW + Lambda + DynamoDB + EC2 `t3.micro` |
+| `prd` | ⚠️ Belum ada (Fase 6) | CloudFront + S3 (`pitwall-f1-prd`) | Stack `pitwall-f1-prd` |
+
+## 7. Build & Deploy
+- **FE Local Dev**: `cd F:\Flutter\pitwall_f1_fe; npm.cmd run dev -- --port 5173`
+- **FE Typecheck & Build**: `npx.cmd tsc --noEmit; npm.cmd run build`
+- **Deploy `stg`/`prd`**: ⚠️ Belum ada (akan ditambahkan pada Fase 0/3 dengan urutan wajib BE dulu, lalu FE).
+
+## 8. Branching, Versi & Alur Kerja
+- Kedua repo (`pitwall_f1_fe`, `pitwall_f1_be`) **public** di GitHub (`andrianzulfikar`) dengan syarat wajib nol rahasia di git.
+- Dua branch permanen: `main` dan `master` (selalu identik, tanpa commit langsung).
+- Alur perubahan: branch kerja (`feat/*`, `fix/*`, `chore/*`) → uji `stg` tanpa commit → ACC Kay → `code-review` & `security-review` → bump versi → commit path eksplisit → PR ke `main` → samakan `master` → catat di Ruflo & Log Operasional.
+- Teks pengguna wajib lewat skill `humanizer` tanpa em dash (—) di UI.
+
+## 9. Testing
+- **FE**: `npx.cmd tsc --noEmit` & `npm.cmd run build` harus bersih tanpa error.
+- **BE**: ⚠️ Belum ada unit test CDK/Lambda (ditambahkan di Fase 0/3).
+
+## 9a. Monitoring & Logging
+- **FE**: `src/core/logger.ts` menyediakan logger terpusat (`debug`, `info`, `warn`, `error`) dengan format JSON terstruktur (`appVersion`, `env`, `requestId`, `message`, tanpa PII) serta penangkap global `window.onerror` dan `window.onunhandledrejection`.
+- **BE**: ⚠️ Belum aktif (CloudWatch Logs + Alarms → SNS email Kay akan dipasang di CDK pada Fase 0/3).
+
+## 10. Tabel Bug
+| # | Tanggal | Versi | Bug | Perbaikan + Tes Regresi |
+|---|---|---|---|---|
+| — | — | — | Belum ada bug tercatat | — |
+
+## 11. Tabel Versi
+| Versi FE | Versi BE | Tanggal | Isi |
+|---|---|---|---|
+| `0.0.2` | `0.0.1` | 2026-12-13 | Fase 1: Kerangka repo FE/BE, Engine 3D Three.js, Sirkuit Monza prosedural, 6 kamera, 20 mobil low-poly, & 7 aturan anti-lag laptop. |
+
+## 12. Log Operasional
+| Tanggal | Aksi | Env | Repo · versi · commit | Hasil | Task Ruflo |
+|---|---|---|---|---|---|
+| 2026-12-13 | ACC Kay, commit Fase 1, & samakan `master == main` | local | FE 0.0.2 · BE 0.0.1 | ACC OK, build lulus (126.3 kB gzip), `master == main` | `#task-1797158922019-pitf1a` |
+| 2026-12-13 | Build FE Fase 1 (`tsc --noEmit && vite build`) + preview dev `localhost:5173` | local | FE 0.0.2 · BE 0.0.1 (working tree) | Build OK (126.3 kB gzip), `Engineering.md` identik, menunggu ACC Kay | `#task-1797158922019-pitf1a` |
+| 2026-12-13 | Inisialisasi repo lokal FE/BE & implementasi Fase 1 (working tree) | local | FE 0.0.2 · BE 0.0.1 (uncommitted) | Sedang dibangun & diuji lokal | `#task-1797158922019-pitf1a` |
