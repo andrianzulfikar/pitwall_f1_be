@@ -19,8 +19,9 @@
   - **Fase 1 (`0.0.2`)**: `src/core/config.ts`, `src/core/logger.ts`, `src/engine/circuits/monza.json`, `src/engine/CircuitBuilder.ts`, `src/engine/SceneManager.ts`, `src/main.ts`, `src/style.css`.
   - **Fase 2 (`0.0.3`)**: `src/engine/RaceSimulation.ts` (20 pembalap, ban S/M/H, BBM, ERS, pit stop adaptif, `Save/Load`), `src/features/hud/RaceHud.ts` (Live Timing, panel 2 pembalap tim, Team Radio, speed `||/1x–64x`), dan `src/core/GamepadController.ts` (dukungan DualShock 4 PS4 via Web Gamepad API).
   - **Mobile & Kamera (`0.0.4`)**: `public/manifest.json` (PWA fullscreen), tombol sentuh ramah jempol (`Touch`, `DRV`/`CAM`/`PACE`/`ERS`/`BOX`), drawer panel HP, `OrbitControls` (mouse rotate/pan/zoom + mobile 1-finger rotate & 2-finger pinch/pan), serta perbaikan overlap HUD & `DoubleSide` aspal trek.
+  - **Fase 3 (`0.0.5`)**: `src/services/MultiplayerService.ts` (klien Colyseus `Online`/`Spectate`), interpolasi 60 FPS pada mode Online (`RaceSimulation.ts`), dan clearance check pohon (`CircuitBuilder.ts`).
   - Menerapkan **7 Aturan Anti-Lag Semua Laptop**: `devicePixelRatio <= 1.5` + dynamic scaling, `< 40` draw calls, blob shadow default, `MeshLambertMaterial` + `flatShading: true`, zero-allocation render loop, `.dispose()` + `visibilitychange` auto-pause, dan 3 preset kualitas (`ultra-light`, `balanced`, `high`).
-- **BE (`pitwall_f1_be`)**: Placeholder CDK v2 TypeScript (`0.0.1`). Infrastruktur AWS `stg` & EC2 `t3.micro` Colyseus diaktifkan pada Fase 3.
+- **BE (`pitwall_f1_be` · `0.0.2`)**: `game-server/` (Colyseus `RaceRoom` 10 Hz otoritatif 10 tim × 2 mobil + spectator, `GET /health`, `Dockerfile` + `docker-compose.yml` Redis untuk EC2 `t3.micro` \$0/bln) dan `infra/lib/pitwall-f1-stack.ts` (CDK v2 Free Tier: S3+CloudFront, Cognito, DynamoDB, HTTP API + Lambda `/health`, CloudWatch Alarm).
 
 ## 5. Instalasi Tools & Prerequisite
 - Node.js `v24.19.0` (`F:\node24\node.exe`, `npm.cmd`, `npx.cmd`)
@@ -62,6 +63,7 @@
 ## 11. Tabel Versi
 | Versi FE | Versi BE | Tanggal | Isi |
 |---|---|---|---|
+| `0.0.5` | `0.0.2` | 2026-12-13 | Fase 3: Live Multiplayer Colyseus (10 tim + spectator), AWS CDK Free Tier ($0/bln), interpolasi 60 FPS, & clearance check pohon. |
 | `0.0.4` | `0.0.1` | 2026-12-13 | Mobile Touch HUD, `OrbitControls` (mouse + mobile touch), PWA manifest, & fix overlap HUD / aspal trek. |
 | `0.0.3` | `0.0.1` | 2026-12-13 | Fase 2: Simulasi strategi ban/BBM/ERS, pit stop adaptif, Telemetry HUD, Save/Load lokal, & dukungan Controller PS4 DualShock 4. |
 | `0.0.2` | `0.0.1` | 2026-12-13 | Fase 1: Kerangka repo FE/BE, Engine 3D Three.js, Sirkuit Monza prosedural, 6 kamera, 20 mobil low-poly, & 7 aturan anti-lag laptop. |
@@ -69,6 +71,7 @@
 ## 12. Log Operasional
 | Tanggal | Aksi | Env | Repo · versi · commit | Hasil | Task Ruflo |
 |---|---|---|---|---|---|
+| 2026-12-13 | ACC Kay Fase 3 Multiplayer + CDK Free Tier, bump FE `0.0.5` / BE `0.0.2`, commit & buka PR ke `main` | local | FE 0.0.5 · BE 0.0.2 | Build FE/BE OK, `/health` & WebSocket teruji, PR dibuka | `#task-1797162912272-pitf3` |
 | 2026-12-13 | ACC Kay Mobile Touch HUD + `OrbitControls`, bump FE `0.0.4`, commit & buka PR ke `main` | local | FE 0.0.4 · BE 0.0.1 | Build OK, PR dibuka | `#task-1797161707070-pitmob` |
 | 2026-12-13 | ACC Kay Fase 2 + PS4 Controller, bump FE `0.0.3`, commit & buka PR ke `main` | local | FE 0.0.3 · BE 0.0.1 | Build OK (~132.1 kB gzip), PR dibuka | `#task-1797160842882-pitf2` |
 | 2026-12-13 | ACC Kay, commit Fase 1, & samakan `master == main` | local | FE 0.0.2 · BE 0.0.1 | ACC OK, build lulus (126.3 kB gzip), `master == main` | `#task-1797158922019-pitf1a` |
