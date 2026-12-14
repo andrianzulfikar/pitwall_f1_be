@@ -99,6 +99,8 @@ export class PitwallF1Stack extends cdk.Stack {
     });
 
     new cdk.CfnOutput(this, 'CloudFrontUrl', { value: `https://${distribution.domainName}` });
+    new cdk.CfnOutput(this, 'WebBucketName', { value: webBucket.bucketName });
+    new cdk.CfnOutput(this, 'DistributionId', { value: distribution.distributionId });
     new cdk.CfnOutput(this, 'ApiUrl', { value: httpApi.apiEndpoint });
     new cdk.CfnOutput(this, 'UserPoolId', { value: userPool.userPoolId });
     new cdk.CfnOutput(this, 'TableName', { value: table.tableName });
