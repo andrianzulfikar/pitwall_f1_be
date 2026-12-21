@@ -65,6 +65,8 @@
 ## 11. Tabel Versi
 | Versi FE | Versi BE | Tanggal | Isi |
 |---|---|---|---|
+| `0.0.10` | `0.0.5` | 2026-12-21 | Online Paddock Lobby & Invite (`LobbyRoom` + `OnlineLobby`), fix audio di HP, hapus tabrakan tepi trek + batas kecepatan rumput 95 km/j, dan physics tabrakan elastis (lateral + spin yaw). |
+| `0.0.9` | `0.0.4` | 2026-12-21 | Onboard T-Cam + spion belakang live, Auto-Landscape mobile, 20 grid box, lampu start FIA, rotasi & belok 4 roda, tabrakan penuh + percikan, Suzuka Figure-8 + jembatan, dan Web Audio F1 V6 Turbo-Hybrid synth + SFX ElevenLabs. |
 | `0.0.8` | `0.0.4` | 2026-12-14 | Trackside & Paddock Buildings (`TracksideBuildings.ts`), plus CDK `PitwallF1-stg` live di AWS `ap-southeast-3`. |
 | `0.0.7` | `0.0.3` | 2026-12-13 | Fase 5: Hardening (rate-limit Colyseus F1, CloudFront CSP/Headers F2, clamp `deserialize` F3, & 4 unit test simulasi). |
 | `0.0.6` | `0.0.2` | 2026-12-13 | Fase 4: 4 sirkuit skala 1:1 FIA (Monza, Monaco, Silverstone, Spa), cuaca hujan, ban `I`/`W`, & Safety Car. |
@@ -76,6 +78,8 @@
 ## 12. Log Operasional
 | Tanggal | Aksi | Env | Repo · versi · commit | Hasil | Task Ruflo |
 |---|---|---|---|---|---|
+| 2026-12-21 | ACC Kay + deploy web `stg` `feat/online_lobby_invite` (Online Lobby & Invite, mobile audio, grass limit, elastic crash physics) | stg | FE 0.0.10 · BE 0.0.5 | Build & 4/4 test OK, CloudFront invalidated (`ID9XIAJZZCAYADJPI0FHQ6U7MC`), PR dibuka | `#task-online-lobby-invite` |
+| 2026-12-21 | ACC Kay `v0.0.9` (Onboard T-Cam, spion live, Auto-Landscape, roda, tabrakan, Suzuka, Web Audio V6 synth + ElevenLabs SFX) & deploy FE ke S3/CloudFront `stg` | stg | FE 0.0.9 · BE 0.0.4 | Build & 4/4 test OK, CloudFront 200 (`I6W52O91SIEH7NCSVS56I51548`), PR dibuka | `#task-1797212472273-pitcam` |
 | 2026-12-14 | ACC Kay Trackside Buildings + upload FE `0.0.8` ke S3/CloudFront `stg` + commit PR #6 | stg | FE 0.0.8 · BE 0.0.4 | Build & 4/4 test OK, CloudFront invalidated, PR dibuka | `#task-1797168924869-pitbld`, `#task-1797166274189-pitstg` |
 | 2026-12-13 | Deploy CDK `PitwallF1-stg` (`ap-southeast-3`) + upload FE S3/CloudFront | stg | FE 0.0.7 · BE 0.0.3 (working tree) | OK: CloudFront 200, `/health` 200, menunggu ACC Kay | `#task-1797166274189-pitstg` |
 | 2026-12-13 | ACC Kay Fase 5 Hardening (F1–F4 + unit test), bump FE `0.0.7` / BE `0.0.3`, commit & buka PR ke `main` | local | FE 0.0.7 · BE 0.0.3 | Build OK, 4/4 test lulus, PR dibuka | `#task-1797165572255-pitf5` |
