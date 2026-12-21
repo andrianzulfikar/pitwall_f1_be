@@ -143,6 +143,7 @@ export async function handler(event) {
           circuitId: r.circuitId,
           players: r.players || 1,
           maxPlayers: r.maxPlayers || 10,
+          started: Boolean(r.started),
         }));
 
       const invites = (invitesRes.Items || [])
@@ -170,6 +171,7 @@ export async function handler(event) {
       const hostName = sanitizeName(body.hostName);
       const circuitId = sanitizeCircuit(body.circuitId);
       const players = Math.max(1, Math.min(10, Number(body.players || 1) || 1));
+      const started = Boolean(body.started);
 
       await Promise.all([
         ddb.send(
@@ -185,6 +187,7 @@ export async function handler(event) {
               circuitId,
               players,
               maxPlayers: 10,
+              started,
               ttl: nowSec + 1800,
             },
           })
