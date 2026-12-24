@@ -7,7 +7,7 @@
     "synth:stg": "cdk synth -c env=stg",
     "deploy:stg": "cdk deploy PitwallF1-stg -c env=stg --require-approval never --outputs-file cdk-outputs-stg.json",
     "deploy:prd": "cdk deploy PitwallF1-prd -c env=prd --require-approval never --outputs-file cdk-outputs-prd.json",
-    "test": "node --test lambda/lobby/lobby.test.mjs"
+    "test": "node --test lambda/lobby/lobby.test.mjs lambda/lobby/rooms.test.mjs"
   },
   "devDependencies": {
     "aws-cdk": "^2.178.0",
