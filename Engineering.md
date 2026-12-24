@@ -108,7 +108,7 @@
 ## 12. Log Operasional
 | Tanggal | Aksi | Env | Repo · versi · commit | Hasil | Task Ruflo |
 |---|---|---|---|---|---|
-| 2026-12-24 | ACC Kay, `code-review high` (0 temuan penting, 2 catatan kecil dibereskan), bump versi, lalu PR ke `main` di kedua repo (FE hanya dokumen) | local, repo | BE 0.0.8 · `fix/health_version`; FE 0.0.13 · `docs/log_2412` | 9/9 tes, tsc OK. Stg masih 0.0.7 sampai deploy BE berikutnya | hlthvr |
+| 2026-12-24 | ACC Kay, `code-review high` (0 temuan penting, 2 catatan kecil dibereskan), bump versi, lalu PR ke `main`: BE #11, FE #12 (hanya dokumen) | local, repo | BE 0.0.8 · `fix/health_version`; FE 0.0.13 · `docs/log_2412` | 9/9 tes, tsc OK. Stg masih 0.0.7 sampai deploy BE berikutnya | hlthvr |
 | 2026-12-24 | Deploy BE `stg` (`npm run deploy:stg`, izin Kay): versi `/health` dibaca dari `infra/package.json` | stg | BE 0.0.7 · working tree `fix/health_version` di atas 14283f0 | CDK OK, hanya HealthFn berubah; `/health` menampilkan 0.0.7 (sebelumnya 0.0.2); 9/9 tes. Menunggu ACC Kay | hlthvr |
 | 2026-12-24 | PR BE #10 lalu FE #11 di-merge ke `main`, `master` disamakan dan di-push (izin Kay) | repo | BE 0.0.7 · main 14283f0, master 59e1e34; FE 0.0.13 · main 4251cda, master 746d1ad | OK, `main` dan `master` identik | yknhw9, uidl41, fxmuei, 6y8lqe |
 | 2026-12-24 | ACC Kay untuk stg FE 0.0.13 + BE 0.0.7; merge PR BE #10 lalu FE #11 dan samakan `master` diminta Kay | stg, repo | FE 0.0.13 · `feat/f1_visuals`; BE 0.0.7 · `fix/lobby_room_leave` | ACC | yknhw9, uidl41, fxmuei, 6y8lqe |
