@@ -85,12 +85,51 @@ export class PitwallF1Stack extends cdk.Stack {
 
     const httpApi = new apigwv2.HttpApi(this, 'PitwallHttpApi', {
       apiName: `pitwall-f1-${props.envName}`,
+      corsPreflight: {
+        allowOrigins: ['*'],
+        allowMethods: [
+          apigwv2.CorsHttpMethod.GET,
+          apigwv2.CorsHttpMethod.POST,
+          apigwv2.CorsHttpMethod.OPTIONS,
+        ],
+        allowHeaders: ['content-type'],
+      },
     });
     httpApi.addRoutes({
       path: '/health',
       methods: [apigwv2.HttpMethod.GET],
       integration: new HttpLambdaIntegration('HealthIntegration', healthFn),
     });
+
+    const lobbyFn = new lambda.Function(this, 'LobbyFn', {
+      runtime: lambda.Runtime.NODEJS_22_X,
+      architecture: lambda.Architecture.ARM_64,
+      handler: 'index.handler',
+      code: lambda.Code.fromAsset('lambda/lobby'),
+      environment: {
+        TABLE_NAME: table.tableName,
+      },
+      logRetention: logs.RetentionDays.TWO_WEEKS,
+      timeout: cdk.Duration.seconds(10),
+      memorySize: 256,
+    });
+    table.grantReadWriteData(lobbyFn);
+
+    const lobbyIntegration = new HttpLambdaIntegration('LobbyIntegration', lobbyFn);
+    for (const [path, method] of [
+      ['/lobby/heartbeat', apigwv2.HttpMethod.POST],
+      ['/lobby/state', apigwv2.HttpMethod.GET],
+      ['/lobby/room', apigwv2.HttpMethod.POST],
+      ['/lobby/leave', apigwv2.HttpMethod.POST],
+      ['/lobby/invite', apigwv2.HttpMethod.POST],
+      ['/lobby/sync', apigwv2.HttpMethod.POST],
+    ] as const) {
+      httpApi.addRoutes({
+        path,
+        methods: [method],
+        integration: lobbyIntegration,
+      });
+    }
 
     new cloudwatch.Alarm(this, 'HealthFnErrorAlarm', {
       metric: healthFn.metricErrors(),
