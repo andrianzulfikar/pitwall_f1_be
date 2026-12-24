@@ -1,3 +1,4 @@
+import { createRequire } from 'node:module';
 import http from 'http';
 import express from 'express';
 import cors from 'cors';
@@ -7,7 +8,7 @@ import { RaceRoom } from './rooms/RaceRoom.js';
 import { LobbyRoom } from './rooms/LobbyRoom.js';
 
 const PORT = Number(process.env.PORT ?? 2567);
-const BE_VERSION = '0.0.7';
+const BE_VERSION: string = createRequire(import.meta.url)('../package.json').version;
 
 const app = express();
 const allowedOrigin = process.env.ALLOWED_ORIGIN || '*';
