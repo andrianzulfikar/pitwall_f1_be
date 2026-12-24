@@ -9,3 +9,4 @@ deploy.env
 *.key
 *.jks
 .DS_Store
+infra/cdk-outputs-*.json

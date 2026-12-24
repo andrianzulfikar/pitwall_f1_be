@@ -23,10 +23,14 @@ export class CarSchema extends Schema {
   @type('string') ownerSessionId = '';
 }
 
+// Sama dengan FE src/core/config.ts dan LobbyFn sanitize.mjs
+const DEFAULT_TOTAL_LAPS = 5;
+const MAX_TOTAL_LAPS = 30;
+
 export class RaceState extends Schema {
   @type([CarSchema]) cars = new ArraySchema<CarSchema>();
   @type({ map: 'number' }) playerTeams = new MapSchema<number>();
-  @type('number') totalLaps = 53;
+  @type('number') totalLaps = DEFAULT_TOTAL_LAPS;
   @type('number') activePlayers = 0;
   @type('number') spectators = 0;
 }
@@ -57,8 +61,10 @@ export class RaceRoom extends Room<RaceState> {
   private readonly pitTimers = new Map<number, number>();
   private readonly cmdCounts = new Map<string, { count: number; resetAt: number }>();
 
-  onCreate(): void {
+  onCreate(options?: { totalLaps?: number }): void {
     this.setState(new RaceState());
+    const laps = Math.round(Number(options?.totalLaps));
+    if (Number.isFinite(laps) && laps >= 1) this.state.totalLaps = Math.min(MAX_TOTAL_LAPS, laps);
     this.maxClients = 110; // 10 pemain + hingga 100 spectator
 
     for (let i = 0; i < 20; i++) {
@@ -183,7 +189,8 @@ export class RaceRoom extends Room<RaceState> {
       const prevT = car.trackT;
       car.trackT = (car.trackT + delta) % 1;
       car.totalProgress += delta;
-      if (car.trackT < prevT) car.lap = Math.min(this.state.totalLaps + 1, car.lap + 1);
+      // Grid di belakang garis: lintasan pertama setelah start memulai lap 1, belum menyelesaikannya
+      if (car.trackT < prevT && car.totalProgress >= 0.5) car.lap = Math.min(this.state.totalLaps + 1, car.lap + 1);
 
       car.speedKmh = Math.round(298 * pSpeed * tSpeed * ersBoost * wearPenalty);
       car.tyreLife = Math.max(5, car.tyreLife - (TYRE_WEAR[car.tyreCompound] ?? 1.4) * (PACE_WEAR[car.pace] ?? 1) * 0.14 * dt);
