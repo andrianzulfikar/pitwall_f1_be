@@ -84,11 +84,12 @@
 ## 11a. Keputusan yang Sengaja Ditunda
 - **Rute `/lobby/*` tanpa autentikasi**: siapa pun yang tahu kode room bisa menimpa atau menghapus room. Diperbaiki sebelum `prd` (login atau token host per room).
 - **`game-server` 15 kerentanan dependensi (1 tinggi)** dari `npm audit` 2026-12-24. Server ini belum di-deploy; perbaiki sebelum deploy pertama (sebagian butuh Colyseus 0.18, perubahan besar).
-- **`RaceRoom` belum menambah lap saat garis start dilewati di jalur pit.** Perbaiki sebelum `game-server` di-deploy.
+- **`LobbyRoom` (Colyseus) belum menyimpan `totalLaps`**: daftar room selalu menampilkan 5 lap di mode itu. Perbaiki sebelum `game-server` di-deploy; lobi HTTP yang dipakai stg tidak terdampak.
 
 ## 12. Log Operasional
 | Tanggal | Aksi | Env | Repo · versi · commit | Hasil | Task Ruflo |
 |---|---|---|---|---|---|
+| 2026-12-24 | `code-review high` kedua atas branch: 3 temuan penting (mobil finis bisa balapan lagi setelah Load, lap host terbawa setelah keluar room, Load saat online) dan 2 lama (link undangan selalu Monza, lap pit di `RaceRoom`) diperbaiki; 1 kecil ditunda di §11a. Branch di-push dan PR dibuka ke `main` | local, repo | FE 0.0.12, BE 0.0.6 · branch `fix/feedback_2312` | 38/38 test FE, tsc dan build OK, alur menu dan pit lulus di Chrome headless lokal; belum di-deploy ke stg | lkkif3 |
 | 2026-12-24 | `security-review` FE dan BE (dijalankan Kay di sesi repo), lalu bump versi | local | FE 0.0.12, BE 0.0.6 · branch `fix/feedback_2312` | 0 temuan HIGH/MEDIUM; filter nama pemain ditambahkan di FE; tes dan tsc lulus; versi ini dan LobbyFn 0.0.6 belum di-deploy ke stg | lkkif3 |
 | 2026-12-24 | Samakan `master` dengan `main` di kedua repo dan push (izin Kay) | repo | FE 0.0.11 · master 740a679; BE 0.0.5 · master 9ce58ca | OK, `git diff --quiet origin/main origin/master` identik di FE dan BE | lkkif3 |
 | 2026-12-24 | Merge PR lama ke `main` atas permintaan Kay, berurutan: BE #7, #8 lalu FE #7, #8, #9 | repo | FE 0.0.11 · main d0e3a8a; BE 0.0.5 · main e5ef3a6 | OK tanpa konflik, isi `main` sama dengan f8a1998 (FE) dan 72fda1c (BE), pindai rahasia 0 temuan; `master` belum disamakan, menunggu izin Kay | lkkif3 |

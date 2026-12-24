@@ -226,6 +226,8 @@ export class RaceRoom extends Room<RaceState> {
         car.pitState = 'track';
         car.trackT = 0.085;
         car.totalProgress += 0.21;
+        // Jalur pit melewati garis start (0,87 ke 0,085): hitung lap dengan aturan yang sama
+        if (car.totalProgress >= 0.5) car.lap = Math.min(this.state.totalLaps + 1, car.lap + 1);
       }
     }
   }
