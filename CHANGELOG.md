@@ -5,6 +5,11 @@ crashes, wrong values/config, race conditions, silent failures. Feature work,
 refactors, and performance-only changes are not listed here.
 Reverse-chronological, headings `## BE X.Y.Z (YYYY-MM-DD)`.
 
+## BE 0.0.6 (2026-12-24)
+- **Jumlah lap room tidak disimpan di server, sehingga pemain bisa memakai jumlah lap berbeda.** Perbaikan: `totalLaps` disimpan di room dan dibatasi 1 sampai 30 (`sanitize.mjs`). Tes regresi: `infra/lambda/lobby/lobby.test.mjs`.
+- **Melewati garis start pertama kali dihitung satu lap di `RaceRoom`.** Perbaikan: aturan garis start disamakan dengan simulasi FE.
+- **Mobil yang masuk pit kehilangan satu lap di `RaceRoom`.** Akar masalah: jalur pit melewati garis start tanpa menambah lap. Perbaikan: lap ditambah saat keluar pit.
+
 ## BE 0.0.5 (2026-12-22)
 - **Posisi pemain online dan hitung mundur start tidak sinkron.** Akar masalah: `/lobby/sync` tidak mengirim waktu server, status pit, maupun waktu data diterima, dan room tidak menyimpan waktu start. Perbaikan: `serverNow` di respons lobby & sync, `startedAt` di room, `pitState`/`pitT`/`updatedAt` per peer (tervalidasi & di-clamp).
 

@@ -6,6 +6,7 @@ import {
   DeleteCommand,
   UpdateCommand,
 } from '@aws-sdk/lib-dynamodb';
+import { sanitizeLaps } from './sanitize.mjs';
 
 const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({}));
 const TABLE_NAME = process.env.TABLE_NAME || 'PitwallF1-stg';
@@ -145,6 +146,7 @@ export async function handler(event) {
           maxPlayers: r.maxPlayers || 10,
           started: Boolean(r.started),
           startedAt: Number(r.startedAt) || 0,
+          totalLaps: sanitizeLaps(r.totalLaps),
         }));
 
       const invites = (invitesRes.Items || [])
@@ -173,6 +175,7 @@ export async function handler(event) {
       const circuitId = sanitizeCircuit(body.circuitId);
       const players = Math.max(1, Math.min(10, Number(body.players || 1) || 1));
       const started = Boolean(body.started);
+      const totalLaps = sanitizeLaps(body.totalLaps);
       // Waktu server saat host menekan Mulai Balapan: semua klien menyamakan hitung mundur ke sini
       const startedAt = started ? Date.now() : 0;
 
@@ -192,6 +195,7 @@ export async function handler(event) {
               maxPlayers: 10,
               started,
               startedAt,
+              totalLaps,
               ttl: nowSec + 1800,
             },
           })
@@ -214,7 +218,7 @@ export async function handler(event) {
         ),
       ]);
 
-      return json(200, { ok: true, roomCode, roomId, circuitId });
+      return json(200, { ok: true, roomCode, roomId, circuitId, totalLaps });
     }
 
     if (method === 'POST' && path.endsWith('/lobby/leave')) {
