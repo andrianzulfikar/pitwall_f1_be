@@ -106,6 +106,7 @@
 ## 12. Log Operasional
 | Tanggal | Aksi | Env | Repo · versi · commit | Hasil | Task Ruflo |
 |---|---|---|---|---|---|
+| 2026-12-24 | ACC Kay untuk stg FE 0.0.13 + BE 0.0.7; merge PR BE #10 lalu FE #11 dan samakan `master` diminta Kay | stg, repo | FE 0.0.13 · `feat/f1_visuals`; BE 0.0.7 · `fix/lobby_room_leave` | ACC | yknhw9, uidl41, fxmuei, 6y8lqe |
 | 2026-12-24 | Deploy web (izin Kay): FE 0.0.13 dengan perbaikan dari kedua code-review (BE tidak berubah) | stg | FE 0.0.13 · 3ba1993 (PR #11) | 3 file diunggah (200), invalidation IECFAXDEJRHYDAT1QIMSMNQ169 selesai, 20/20 file live = dist. Dua Chrome headless: buat room, masuk lewat link, mulai, dan keluar OK. Balapan ulang belum dicoba di stg, menunggu uji Kay dengan dua HP | yknhw9, uidl41 |
 | 2026-12-24 | `code-review high` kedua atas branch: 7 temuan. 6 diperbaiki (bug 14 sampai 18, dua di antaranya digabung di bug 14); 1 tetap ditunda di §11a (`hostSessionId` bisa dipalsukan) | local | FE 0.0.13 · `feat/f1_visuals`; BE 0.0.7 · `fix/lobby_room_leave` | FE 208/208 (4 tes baru gagal di kode sebelumnya), BE 7/7, tsc + build OK, game jalan di Chrome headless. Belum di-deploy, belum diuji dengan dua HP | yknhw9, uidl41 |
 | 2026-12-24 | Bump versi, lalu PR ke `main` (izin Kay): BE #10, FE #11. Merge BE dulu. Perbaikan temuan review belum di-deploy ke stg | local, repo | FE 0.0.13 · `feat/f1_visuals`; BE 0.0.7 · `fix/lobby_room_leave` | FE 204/204, BE 7/7, tsc + build OK | yknhw9, uidl41, fxmuei, 6y8lqe |
