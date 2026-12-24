@@ -83,12 +83,16 @@
 
 ## 11a. Keputusan yang Sengaja Ditunda
 - **Rute `/lobby/*` tanpa autentikasi**: siapa pun yang tahu kode room bisa menimpa atau menghapus room. Diperbaiki sebelum `prd` (login atau token host per room).
+- **Tamu yang keluar menghapus room untuk semua orang** (`/lobby/leave` tidak memeriksa host), dan tamu yang masuk lewat link tercatat sebagai host (`/lobby/room`). Bug lama; perlu pemeriksaan `hostSessionId` di LobbyFn.
 - **`game-server` 15 kerentanan dependensi (1 tinggi)** dari `npm audit` 2026-12-24. Server ini belum di-deploy; perbaiki sebelum deploy pertama (sebagian butuh Colyseus 0.18, perubahan besar).
 - **`LobbyRoom` (Colyseus) belum menyimpan `totalLaps`**: daftar room selalu menampilkan 5 lap di mode itu. Perbaiki sebelum `game-server` di-deploy; lobi HTTP yang dipakai stg tidak terdampak.
 
 ## 12. Log Operasional
 | Tanggal | Aksi | Env | Repo · versi · commit | Hasil | Task Ruflo |
 |---|---|---|---|---|---|
+| 2026-12-24 | ACC Kay untuk stg FE 0.0.12 + BE 0.0.6; merge PR BE #9 lalu FE #10 dan samakan `master` diminta Kay | stg, repo | FE 0.0.12, BE 0.0.6 · branch `fix/feedback_2312` | ACC | lkkif3 |
+| 2026-12-24 | Deploy web `stg` FE 0.0.12 (izin Kay) | stg | FE 0.0.12 · 271f791 | 2 file diunggah (200), isi stg sama dengan build, CloudFront invalidated (`I9LGQTRJILGHU9V5OK7OBD28QZ`); link undangan Spa, lap host, Load ditolak saat online, dan lap kembali setelah keluar lulus di Chrome headless; menunggu uji Kay | lkkif3 |
+| 2026-12-24 | Deploy BE `stg` 0.0.6 (`npm run deploy:stg`, izin Kay) | stg | BE 0.0.6 · f864e69 | CDK OK, hanya paket kode LobbyFn yang berubah. Koreksi: `totalLaps` sudah ada di stg sejak 2026-12-23, catatan "LobbyFn belum di-deploy" keliru. Uji buat, baca, dan hapus room uji lulus | lkkif3 |
 | 2026-12-24 | `code-review high` kedua atas branch: 3 temuan penting (mobil finis bisa balapan lagi setelah Load, lap host terbawa setelah keluar room, Load saat online) dan 2 lama (link undangan selalu Monza, lap pit di `RaceRoom`) diperbaiki; 1 kecil ditunda di §11a. Branch di-push dan PR dibuka ke `main` | local, repo | FE 0.0.12, BE 0.0.6 · branch `fix/feedback_2312` | 38/38 test FE, tsc dan build OK, alur menu dan pit lulus di Chrome headless lokal; belum di-deploy ke stg | lkkif3 |
 | 2026-12-24 | `security-review` FE dan BE (dijalankan Kay di sesi repo), lalu bump versi | local | FE 0.0.12, BE 0.0.6 · branch `fix/feedback_2312` | 0 temuan HIGH/MEDIUM; filter nama pemain ditambahkan di FE; tes dan tsc lulus; versi ini dan LobbyFn 0.0.6 belum di-deploy ke stg | lkkif3 |
 | 2026-12-24 | Samakan `master` dengan `main` di kedua repo dan push (izin Kay) | repo | FE 0.0.11 · master 740a679; BE 0.0.5 · master 9ce58ca | OK, `git diff --quiet origin/main origin/master` identik di FE dan BE | lkkif3 |
