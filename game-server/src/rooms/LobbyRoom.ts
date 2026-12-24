@@ -34,7 +34,7 @@ function sanitizeCode(raw: unknown): string {
 }
 
 function sanitizeCircuit(raw: unknown): string {
-  const allowed = ['monza', 'monaco', 'silverstone', 'spa', 'suzuka'];
+  const allowed = ['monza', 'monaco', 'silverstone', 'spa', 'suzuka', 'redbullring'];
   return typeof raw === 'string' && allowed.includes(raw) ? raw : 'monza';
 }
 
