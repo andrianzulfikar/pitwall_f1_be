@@ -63,6 +63,11 @@
 ## 10. Tabel Bug
 | # | Tanggal | Versi | Bug | Perbaikan + Tes Regresi |
 |---|---|---|---|---|
+| 18 | 2026-12-24 | FE 0.0.13 | Race Again di room online menumpuk pemain di kotak start yang sama | Slot grid dipasang ulang (`main.ts`); belum ada tes otomatis |
+| 17 | 2026-12-24 | FE 0.0.13 | Penonton mendapat kemudi manual bila sebelumnya sedang di pit | Status pit otomatis dihapus saat masuk room (`main.ts`); belum ada tes otomatis |
+| 16 | 2026-12-24 | FE 0.0.13 | Menutup lobi tidak membatalkan link undangan yang masih menghubungkan | Undangan dibatalkan bila lobi ditutup; tes di `onlineSync.test.ts` |
+| 15 | 2026-12-24 | FE 0.0.13 | Pemain yang tidak sempat finis muncul di balapan berikutnya dengan lap lama | Posisinya tidak lagi dikirim sebagai peserta; tes di `onlineSync.test.ts` |
+| 14 | 2026-12-24 | FE 0.0.13 | Masuk room yang balapannya sudah selesai langsung ke layar finis, dan tamu tidak ikut balapan ulang host | Room kembali menunggu setelah balapan selesai; tes di `onlineSync.test.ts` |
 | 13 | 2026-12-24 | FE 0.0.13 | Banner tunggu finis menutupi peringatan pit | Banner digeser ke bawah saat peringatan pit tampil; diukur di Chrome headless |
 | 12 | 2026-12-24 | FE 0.0.13 | Link undangan bilang room tidak ada saat polling lobi pertama gagal | Menunggu daftar room pertama dari server; tes di `onlineSync.test.ts` |
 | 11 | 2026-12-24 | FE 0.0.13 | Mobil yang mundur melompat maju di layar pemain lain | Mundur dikirim sebagai laju 0; tes di `onlineSync.test.ts` |
@@ -101,6 +106,7 @@
 ## 12. Log Operasional
 | Tanggal | Aksi | Env | Repo · versi · commit | Hasil | Task Ruflo |
 |---|---|---|---|---|---|
+| 2026-12-24 | `code-review high` kedua atas branch: 7 temuan. 6 diperbaiki (bug 14 sampai 18, dua di antaranya digabung di bug 14); 1 tetap ditunda di §11a (`hostSessionId` bisa dipalsukan) | local | FE 0.0.13 · `feat/f1_visuals`; BE 0.0.7 · `fix/lobby_room_leave` | FE 208/208 (4 tes baru gagal di kode sebelumnya), BE 7/7, tsc + build OK, game jalan di Chrome headless. Belum di-deploy, belum diuji dengan dua HP | yknhw9, uidl41 |
 | 2026-12-24 | Bump versi, lalu PR ke `main` (izin Kay). Perbaikan temuan review belum di-deploy ke stg | local, repo | FE 0.0.13 · `feat/f1_visuals`; BE 0.0.7 · `fix/lobby_room_leave` | FE 204/204, BE 7/7, tsc + build OK | yknhw9, uidl41, fxmuei, 6y8lqe |
 | 2026-12-24 | Pemeriksaan keamanan MANUAL atas diff FE dan BE (izin Kay). Skill `security-review` tidak bisa jalan karena sesi tidak dibuka di folder repo | local | FE, BE · working tree | 0 temuan baru; tidak ada rahasia di diff; `npm audit` dependensi produksi FE dan infra 0 kerentanan. Risiko `/lobby/*` tanpa autentikasi tetap ditunda (§11a) | yknhw9, 6y8lqe |
 | 2026-12-24 | ACC Kay untuk stg, lalu `code-review high`: 1 temuan penting (balapan ulang online langsung selesai), 3 kecil, 1 lama; semua diperbaiki (bug 9 sampai 13) | stg, local | FE 0.0.12 · working tree `feat/f1_visuals` di atas 9a837d4 | 4 tes regresi baru gagal di kode lama dan lulus di kode baru | yknhw9, uidl41 |
