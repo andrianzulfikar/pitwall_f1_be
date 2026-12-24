@@ -5,6 +5,9 @@ crashes, wrong values/config, race conditions, silent failures. Feature work,
 refactors, and performance-only changes are not listed here.
 Reverse-chronological, headings `## BE X.Y.Z (YYYY-MM-DD)`.
 
+## BE 0.0.8 (2026-12-24)
+- **`/health` selalu menampilkan versi 0.0.2.** Akar masalah: versi ditulis tetap di kode CDK, sehingga tidak ikut naik saat bump. Perbaikan: versi dibaca dari `package.json`, juga di `game-server`. Tes regresi: `infra/test/health.test.mjs`.
+
 ## BE 0.0.7 (2026-12-24)
 - **Room hilang saat tamu keluar, dan tamu bisa menimpa room host.** Akar masalah: `/lobby/leave` dan `/lobby/room` tidak memeriksa siapa pemilik room. Perbaikan: LobbyFn hanya menerima penulisan dan penghapusan dari `hostSessionId` (room kedaluwarsa boleh dipakai ulang). Tes regresi: `infra/lambda/lobby/rooms.test.mjs`.
 

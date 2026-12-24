@@ -10,6 +10,7 @@ import { HttpLambdaIntegration } from 'aws-cdk-lib/aws-apigatewayv2-integrations
 import * as logs from 'aws-cdk-lib/aws-logs';
 import * as cloudwatch from 'aws-cdk-lib/aws-cloudwatch';
 import { Construct } from 'constructs';
+import { version } from '../package.json';
 
 export interface PitwallF1StackProps extends cdk.StackProps {
   envName: 'stg' | 'prd';
@@ -76,7 +77,7 @@ export class PitwallF1Stack extends cdk.Stack {
       architecture: lambda.Architecture.ARM_64,
       handler: 'index.handler',
       code: lambda.Code.fromInline(
-        'exports.handler = async () => ({ statusCode: 200, body: JSON.stringify({ ok: true, version: "0.0.2" }) });'
+        `exports.handler = async () => ({ statusCode: 200, body: JSON.stringify({ ok: true, version: ${JSON.stringify(version)} }) });`
       ),
       logRetention: logs.RetentionDays.TWO_WEEKS,
       timeout: cdk.Duration.seconds(5),
