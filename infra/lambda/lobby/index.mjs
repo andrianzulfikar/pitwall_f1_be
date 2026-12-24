@@ -144,6 +144,7 @@ export async function handler(event) {
           players: r.players || 1,
           maxPlayers: r.maxPlayers || 10,
           started: Boolean(r.started),
+          startedAt: Number(r.startedAt) || 0,
         }));
 
       const invites = (invitesRes.Items || [])
@@ -157,7 +158,7 @@ export async function handler(event) {
           circuitId: inv.circuitId,
         }));
 
-      return json(200, { users, rooms, invites });
+      return json(200, { users, rooms, invites, serverNow: Date.now() });
     }
 
     if (method === 'POST' && path.endsWith('/lobby/room')) {
@@ -172,6 +173,8 @@ export async function handler(event) {
       const circuitId = sanitizeCircuit(body.circuitId);
       const players = Math.max(1, Math.min(10, Number(body.players || 1) || 1));
       const started = Boolean(body.started);
+      // Waktu server saat host menekan Mulai Balapan: semua klien menyamakan hitung mundur ke sini
+      const startedAt = started ? Date.now() : 0;
 
       await Promise.all([
         ddb.send(
@@ -188,6 +191,7 @@ export async function handler(event) {
               players,
               maxPlayers: 10,
               started,
+              startedAt,
               ttl: nowSec + 1800,
             },
           })
@@ -282,6 +286,10 @@ export async function handler(event) {
       const totalProgress = Number.isFinite(Number(body.totalProgress)) ? Number(body.totalProgress) : 0;
       const tyreCompound = ['S', 'M', 'H', 'I', 'W'].includes(body.tyreCompound) ? body.tyreCompound : 'M';
       const carColor = /^#[0-9a-fA-F]{6}$/.test(body.carColor || '') ? body.carColor : '#10b981';
+      const pitState = ['track', 'pit_in', 'pit_box', 'pit_out'].includes(body.pitState) ? body.pitState : 'track';
+      const pitT = Math.max(0, Math.min(1, Number(body.pitT) || 0));
+      // Waktu server saat posisi diterima: klien memproyeksikan posisi ke depan sesuai umur data
+      const updatedAt = Date.now();
 
       await ddb.send(
         new PutCommand({
@@ -298,6 +306,9 @@ export async function handler(event) {
             totalProgress,
             tyreCompound,
             carColor,
+            pitState,
+            pitT,
+            updatedAt,
             ttl: nowSec + 20,
           },
         })
@@ -324,9 +335,12 @@ export async function handler(event) {
           totalProgress: p.totalProgress || 0,
           tyreCompound: p.tyreCompound || 'M',
           carColor: p.carColor || '#10b981',
+          pitState: p.pitState || 'track',
+          pitT: p.pitT || 0,
+          updatedAt: Number(p.updatedAt) || 0,
         }));
 
-      return json(200, { peers });
+      return json(200, { peers, serverNow: Date.now() });
     }
 
     return json(404, { error: 'Not found' });
