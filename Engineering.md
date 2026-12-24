@@ -50,8 +50,8 @@
 - Teks pengguna wajib lewat skill `humanizer` tanpa em dash (—) di UI.
 
 ## 9. Testing
-- **FE**: `npx.cmd tsc --noEmit`, `npm.cmd run build`, dan `npm.cmd test` (`test/simulation.test.ts`, 4/4 lulus).
-- **BE**: `cd game-server && npx.cmd tsc --noEmit`.
+- **FE**: `npx.cmd tsc --noEmit`, `npm.cmd run build`, dan `npm.cmd test` (`test/simulation.test.ts`, semua wajib lulus).
+- **BE**: `cd game-server && npx.cmd tsc --noEmit`; `cd infra && npx.cmd tsc --noEmit && npm.cmd test` (validasi input lobi).
 
 ## 9a. Monitoring & Logging
 - **FE**: `src/core/logger.ts` menyediakan logger terpusat (`debug`, `info`, `warn`, `error`) dengan format JSON terstruktur (`appVersion`, `env`, `requestId`, `message`, tanpa PII) serta penangkap global `window.onerror` dan `window.onunhandledrejection`.
@@ -60,11 +60,17 @@
 ## 10. Tabel Bug
 | # | Tanggal | Versi | Bug | Perbaikan + Tes Regresi |
 |---|---|---|---|---|
-| — | — | — | Belum ada bug tercatat | — |
+| 5 | 2026-12-24 | FE 0.0.12 | Memuat simpanan mengubah jumlah lap; mobil di kerb sirkuit datar dianggap jatuh | `deserialize` memulihkan `totalLaps`, ambang jatuh 1 m; tes di `simulation.test.ts` |
+| 4 | 2026-12-24 | FE 0.0.12 | Semua tim diservis di satu titik di jalan pit | Teluk servis per tim (`PitBays.ts`); tes di `simulation.test.ts` |
+| 3 | 2026-12-24 | FE 0.0.12 | Panel Lainnya terpotong bar atas | Popover; dicek di Chrome headless |
+| 2 | 2026-12-24 | FE 0.0.12, BE 0.0.6 | Badge lap melompat ke 5/5 | Lap pemain sendiri, garis start pertama tidak dihitung; tes di `simulation.test.ts` |
+| 1 | 2026-12-24 | FE 0.0.12 | Tombol PIT membuat mobil diam, Manual tetap On | Kemudi otomatis sejak pit diminta; tes di `simulation.test.ts` |
 
 ## 11. Tabel Versi
 | Versi FE | Versi BE | Tanggal | Isi |
 |---|---|---|---|
+| `0.0.12` | `0.0.6` | 2026-12-24 | Pit per tim (gedung, teluk servis, kru), pit otomatis saat diminta, badge lap pemain, pilihan jumlah lap 1 sampai 30, panel Lainnya, label Safety Car dan Lobby, filter nama pemain di FE. |
+| `0.0.11` | `0.0.5` | 2026-12-22 | Pit tidak menembus gedung, keluar pit mulus, sinkron online, layar putih Mali, i18n ID/EN. |
 | `0.0.10` | `0.0.5` | 2026-12-21 | Online Paddock Lobby & Invite (`LobbyRoom` + `OnlineLobby`), fix audio di HP, hapus tabrakan tepi trek + batas kecepatan rumput 95 km/j, dan physics tabrakan elastis (lateral + spin yaw). |
 | `0.0.9` | `0.0.4` | 2026-12-21 | Onboard T-Cam + spion belakang live, Auto-Landscape mobile, 20 grid box, lampu start FIA, rotasi & belok 4 roda, tabrakan penuh + percikan, Suzuka Figure-8 + jembatan, dan Web Audio F1 V6 Turbo-Hybrid synth + SFX ElevenLabs. |
 | `0.0.8` | `0.0.4` | 2026-12-14 | Trackside & Paddock Buildings (`TracksideBuildings.ts`), plus CDK `PitwallF1-stg` live di AWS `ap-southeast-3`. |
@@ -75,9 +81,26 @@
 | `0.0.3` | `0.0.1` | 2026-12-13 | Fase 2: Simulasi strategi ban/BBM/ERS, pit stop adaptif, Telemetry HUD, Save/Load lokal, & dukungan Controller PS4 DualShock 4. |
 | `0.0.2` | `0.0.1` | 2026-12-13 | Fase 1: Kerangka repo FE/BE, Engine 3D Three.js, Sirkuit Monza prosedural, 6 kamera, 20 mobil low-poly, & 7 aturan anti-lag laptop. |
 
+## 11a. Keputusan yang Sengaja Ditunda
+- **Rute `/lobby/*` tanpa autentikasi**: siapa pun yang tahu kode room bisa menimpa atau menghapus room. Diperbaiki sebelum `prd` (login atau token host per room).
+- **`game-server` 15 kerentanan dependensi (1 tinggi)** dari `npm audit` 2026-12-24. Server ini belum di-deploy; perbaiki sebelum deploy pertama (sebagian butuh Colyseus 0.18, perubahan besar).
+- **`RaceRoom` belum menambah lap saat garis start dilewati di jalur pit.** Perbaiki sebelum `game-server` di-deploy.
+
 ## 12. Log Operasional
 | Tanggal | Aksi | Env | Repo · versi · commit | Hasil | Task Ruflo |
 |---|---|---|---|---|---|
+| 2026-12-24 | `security-review` FE dan BE (dijalankan Kay di sesi repo), lalu bump versi | local | FE 0.0.12, BE 0.0.6 · branch `fix/feedback_2312` | 0 temuan HIGH/MEDIUM; filter nama pemain ditambahkan di FE; tes dan tsc lulus; versi ini dan LobbyFn 0.0.6 belum di-deploy ke stg | lkkif3 |
+| 2026-12-24 | Samakan `master` dengan `main` di kedua repo dan push (izin Kay) | repo | FE 0.0.11 · master 740a679; BE 0.0.5 · master 9ce58ca | OK, `git diff --quiet origin/main origin/master` identik di FE dan BE | lkkif3 |
+| 2026-12-24 | Merge PR lama ke `main` atas permintaan Kay, berurutan: BE #7, #8 lalu FE #7, #8, #9 | repo | FE 0.0.11 · main d0e3a8a; BE 0.0.5 · main e5ef3a6 | OK tanpa konflik, isi `main` sama dengan f8a1998 (FE) dan 72fda1c (BE), pindai rahasia 0 temuan; `master` belum disamakan, menunggu izin Kay | lkkif3 |
+| 2026-12-24 | ACC Kay untuk versi stg dengan perbaikan code-review (`I11NF68473OGAHBDEVKJH5Y2NX`) | stg | FE 0.0.11 · working tree di atas f8a1998 | ACC; commit menunggu hasil `security-review` | lkkif3 |
+| 2026-12-24 | Deploy web `stg` `fix/feedback_2312` (izin Kay): perbaikan temuan code-review | stg | FE 0.0.11 (label aplikasi v0.0.11) · working tree di atas f8a1998 | 2 file diunggah (200), isi stg sama dengan build lokal, CloudFront invalidated (`I11NF68473OGAHBDEVKJH5Y2NX`), alur menu dan pit lulus di Chrome headless; menunggu uji Kay | lkkif3 |
+| 2026-12-24 | ACC Kay untuk versi pit per tim, lalu `code-review high`: 5 temuan penting + 3 kecil, semuanya diperbaiki di working tree. `security-review` BELUM jalan (harus dari folder repo) | local | FE 0.0.11 · working tree di atas f8a1998; BE 0.0.5 · working tree di atas 72fda1c | Test FE + infra lulus, tsc FE, infra, dan game-server OK, `npm audit` FE 0 kerentanan | lkkif3 |
+| 2026-12-24 | Deploy web `stg` `fix/feedback_2312` (izin Kay): gedung, teluk servis, dan kru pit sendiri untuk tiap tim di kanan jalan pit | stg | FE 0.0.11 (label aplikasi v0.0.11) · working tree di atas f8a1998 | 3 file diunggah (200), CloudFront invalidated (`I7KP4I9L4PB2RP5BYQE62AQ7KB`), menunggu uji Kay | lkkif3 |
+| 2026-12-24 | Hasil uji Kay di stg: DITOLAK, semua tim diservis di satu titik di tengah jalan pit. Perbaikan di working tree: gedung + teluk + kru sendiri per tim di kanan jalan pit (`PitBays.ts`), mobil melipir ke teluk timnya lalu kembali ke jalan pit, rekan setim antre, pemain online dapat tim berbeda dan `pitT` dikirim dalam ukuran baku, kamera Pit mengikuti teluk tim pemain | local | FE 0.0.11 · working tree di atas f8a1998 | 35/35 test, tsc + build OK, pit 4 mobil di Monza dan tampilan 4 sirkuit lain dicek di Chrome headless; belum di-deploy | lkkif3 |
+| 2026-12-24 | Deploy web `stg` `fix/feedback_2312` (izin Kay): perbaikan hasil penolakan 24 Des (pit jalan sendiri saat diminta, badge lap pemain, hitungan lap dari garis start, panel Lainnya, label Safety Car dan Lobby) | stg | FE 0.0.11 (label aplikasi v0.0.11) · working tree di atas f8a1998 | 3 file diunggah (200), isi stg sama dengan build lokal, CloudFront invalidated (`IKAZG8H8KXB1YRTO7STLPFA0T`), menunggu uji Kay | lkkif3 |
+| 2026-12-24 | Hasil uji Kay di stg `fix/feedback_2312`: DITOLAK. (1) tombol PIT hanya menandai permintaan, mobil diam dan Manual tetap On; (2) badge lap menampilkan lap pemimpin, bukan lap pemain; (3) panel Lainnya terpotong bar atas; (4) label SC dan Online tidak jelas. Perbaikan di working tree: pit diminta = kemudi otomatis sampai box, badge lap pemain sendiri, garis start pertama tidak lagi dihitung satu lap, panel memakai popover, label Safety Car dan Lobby | local | FE 0.0.11 (badge v0.0.12) · working tree di atas f8a1998 | 31/31 test, tsc + build OK, alur menu dan pit lulus di Chrome headless 844x390; belum di-deploy | lkkif3 |
+| 2026-12-23 | Deploy web `stg` `fix/feedback_2312`: pit wajib otomatis, "box" jadi "pit", jumlah lap diatur host (default 5), appbar dikelompokkan + ID/EN (GAS jadi THROTTLE, tes audit i18n), mobil tidak tembus tanah, jatuh dari jalan layang, pagar jembatan, animasi kru pit F1 | stg | FE 0.0.11 (badge v0.0.12) · working tree di atas f8a1998 | tsc, 29/29 test, build OK; 4 file diunggah (200), CloudFront invalidated (`IMVZSHIN3509LSV978XZWYBSR`), menunggu uji Kay | lkkif3 |
+| 2026-12-23 | Deploy BE `stg` `fix/feedback_2312` (`npm.cmd run deploy:stg`): LobbyFn simpan + kembalikan `totalLaps` (`sanitizeLaps` 1..30, default 5) | stg | BE 0.0.5 · working tree di atas 72fda1c | CDK deploy OK (PitwallF1-stg), 1/1 test | 6b5d4f |
 | 2026-12-22 | ACC Kay di stg (Single Player jalan di Galaxy M20, pit & sinkron) lalu temuan code-review diperbaiki (kemudi manual kembali saat pit_out, pit wall tidak tersembunyi, timeout sync 4 dtk, jam server, finish dari pit exit, livery tidak digambar ulang); bump FE 0.0.11 / BE 0.0.5 (infra 0.0.4), commit + PR | stg | FE 0.0.11 · BE 0.0.5 | 23/23 test OK, tsc OK | task-1794210814560-jzh80h |
 | 2026-12-22 | Deploy web `stg` `fix/handling_physics`: (1) garasi, pit wall, menara kontrol & podium dipindah dari jalur pit lane/trek (mobil menembus gedung pit); (2) ujung pit lane menyatu sejajar di lajur sisi pit, mobil pemain jalan sendiri ke pintu keluar pit lalu menunggu gas, masuk trek dengan posisi/arah/kecepatan sama (`exitPitLane`, `pitExitLaneOffset`); (3) sinkron online: tabrakan lokal tidak mengubah mobil peer, jeda/percepat waktu diabaikan saat online, frame lambat dipecah sub-langkah (waktu nyata), satu request sync sekaligus, posisi dikirim maju RTT/2, pit peer diekstrapolasi | stg | FE 0.0.10 · working tree | Build & 23/23 test OK, 4 file berubah diunggah (200), semua aset 200, CloudFront invalidated (`I6SKUYMG7Q1I7TL86X1MLM6672`). Susulan: layar putih Single Player di Galaxy M20 — `taperBox` memberi t≈-1e-17 → `Math.sqrt` negatif = NaN di 20 sasis mobil (GPU Mali gagal render); t di-clamp 0..1, 0 peringatan NaN, deploy ulang | fix/handling_physics |
 | 2026-12-21 | Deploy CDK `PitwallF1-stg` branch `fix/multiplayer_sync`: lambda lobby `/lobby/sync` simpan & kembalikan `pitState`, `pitT`, `updatedAt` + `serverNow`; `/lobby/room` simpan `startedAt` saat started; `/lobby/state` kembalikan `startedAt` + `serverNow` | stg | BE working tree di atas feat/online_lobby_invite | OK: `npm run deploy:stg` sukses, probe `/lobby/sync` & `/lobby/state` berisi field baru, menunggu uji Kay | task feat/english_version |
