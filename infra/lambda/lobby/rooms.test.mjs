@@ -1,0 +1,96 @@
+import test, { beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import { registerHooks } from 'node:module';
+
+// AWS SDK hanya ada di runtime Lambda: diganti tabel di memori yang mengevaluasi ConditionExpression handler
+const STUB = `
+export class DynamoDBClient {}
+class Cmd { constructor(input) { this.input = input; } }
+export class PutCommand extends Cmd {}
+export class QueryCommand extends Cmd {}
+export class DeleteCommand extends Cmd {}
+export class UpdateCommand extends Cmd {}
+export const DynamoDBDocumentClient = { from: () => ({ send: (c) => globalThis.fakeDdb(c.constructor.name, c.input) }) };
+`;
+registerHooks({
+  resolve: (spec, ctx, next) =>
+    spec.startsWith('@aws-sdk/')
+      ? { url: 'data:text/javascript,' + encodeURIComponent(STUB), shortCircuit: true }
+      : next(spec, ctx),
+});
+
+const table = new Map();
+const keyOf = (o) => `${o.PK}|${o.SK}`;
+
+function conditionHolds(input, item) {
+  if (!input.ConditionExpression) return true;
+  const val = input.ExpressionAttributeValues ?? {};
+  return input.ConditionExpression.split(' OR ').some((c) => {
+    if (c === 'attribute_not_exists(PK)') return !item;
+    const [name, op, ref] = c.split(' ');
+    const left = item?.[input.ExpressionAttributeNames?.[name] ?? name];
+    if (op === '=') return left === val[ref];
+    if (op === '<=') return left <= val[ref];
+    throw new Error(`Kondisi tidak dikenal: ${c}`);
+  });
+}
+
+globalThis.fakeDdb = async (name, input) => {
+  if (name === 'QueryCommand') {
+    return { Items: [...table.values()].filter((i) => i.PK === input.ExpressionAttributeValues[':pk']) };
+  }
+  if (name === 'UpdateCommand') return {};
+  const key = keyOf(input.Item ?? input.Key);
+  if (!conditionHolds(input, table.get(key))) {
+    throw Object.assign(new Error('conditional'), { name: 'ConditionalCheckFailedException' });
+  }
+  if (name === 'PutCommand') table.set(key, input.Item);
+  else table.delete(key);
+  return {};
+};
+
+const { handler } = await import('./index.mjs');
+const post = async (path, body) => {
+  const res = await handler({ requestContext: { http: { method: 'POST' } }, rawPath: path, body: JSON.stringify(body) });
+  return { status: res.statusCode, body: JSON.parse(res.body) };
+};
+const room = () => table.get('LOBBY_ROOM|ABC');
+const hostRoom = { sessionId: 'host', hostName: 'Host', roomCode: 'ABC', circuitId: 'spa', totalLaps: 10 };
+
+beforeEach(async () => {
+  table.clear();
+  await post('/lobby/room', hostRoom);
+});
+
+test('Tamu keluar: room host tetap ada', async () => {
+  assert.equal((await post('/lobby/leave', { sessionId: 'tamu', roomCode: 'ABC' })).status, 200);
+  assert.equal((await post('/lobby/leave', { roomCode: 'ABC' })).status, 200);
+  assert.equal(room()?.hostSessionId, 'host');
+});
+
+test('Host keluar: room dihapus', async () => {
+  await post('/lobby/leave', { sessionId: 'host', roomCode: 'ABC' });
+  assert.equal(room(), undefined);
+});
+
+test('Tamu tidak bisa menimpa room host', async () => {
+  const res = await post('/lobby/room', { ...hostRoom, sessionId: 'tamu', hostName: 'Tamu', circuitId: 'monza', totalLaps: 1, started: true });
+  assert.equal(res.status, 200);
+  assert.equal(res.body.isHost, false);
+  assert.deepEqual([room().hostName, room().circuitId, room().totalLaps, room().started], ['Host', 'spa', 10, false]);
+});
+
+test('Host bisa memulai balapan, dan room kedaluwarsa bisa dipakai ulang', async () => {
+  assert.equal((await post('/lobby/room', { ...hostRoom, started: true })).body.isHost, true);
+  assert.equal(room().started, true);
+  room().ttl = 1;
+  assert.equal((await post('/lobby/room', { ...hostRoom, sessionId: 'baru', hostName: 'Baru' })).body.isHost, true);
+  assert.equal(room().hostSessionId, 'baru');
+});
+
+test('Sirkuit room: Red Bull Ring diterima, id tak dikenal jatuh ke Monza', async () => {
+  await post('/lobby/room', { ...hostRoom, circuitId: 'redbullring' });
+  assert.equal(room().circuitId, 'redbullring');
+  await post('/lobby/room', { ...hostRoom, circuitId: 'x<script>' });
+  assert.equal(room().circuitId, 'monza');
+});

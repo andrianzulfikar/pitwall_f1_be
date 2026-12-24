@@ -6,11 +6,11 @@ import {
   DeleteCommand,
   UpdateCommand,
 } from '@aws-sdk/lib-dynamodb';
-import { sanitizeLaps } from './sanitize.mjs';
+import { sanitizeFinishedAt, sanitizeLaps } from './sanitize.mjs';
 
 const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({}));
 const TABLE_NAME = process.env.TABLE_NAME || 'PitwallF1-stg';
-const ALLOWED_CIRCUITS = new Set(['monza', 'monaco', 'silverstone', 'spa', 'suzuka']);
+const ALLOWED_CIRCUITS = new Set(['monza', 'monaco', 'silverstone', 'spa', 'suzuka', 'redbullring']);
 
 function json(statusCode, body) {
   return {
@@ -43,6 +43,17 @@ function sanitizeId(raw) {
 
 function sanitizeCircuit(raw) {
   return typeof raw === 'string' && ALLOWED_CIRCUITS.has(raw) ? raw : 'monza';
+}
+
+/** true = tulis berhasil, false = room milik host lain. Error lain tetap dilempar. */
+async function sendIfHost(command) {
+  try {
+    await ddb.send(command);
+    return true;
+  } catch (err) {
+    if (err?.name === 'ConditionalCheckFailedException') return false;
+    throw err;
+  }
 }
 
 function parseBody(event) {
@@ -179,10 +190,14 @@ export async function handler(event) {
       // Waktu server saat host menekan Mulai Balapan: semua klien menyamakan hitung mundur ke sini
       const startedAt = started ? Date.now() : 0;
 
-      await Promise.all([
-        ddb.send(
+      const [isHost] = await Promise.all([
+        // Hanya host yang boleh menimpa room-nya; room kedaluwarsa boleh dipakai ulang
+        sendIfHost(
           new PutCommand({
             TableName: TABLE_NAME,
+            ConditionExpression: 'attribute_not_exists(PK) OR hostSessionId = :sid OR #ttl <= :now',
+            ExpressionAttributeNames: { '#ttl': 'ttl' },
+            ExpressionAttributeValues: { ':sid': sessionId, ':now': nowSec },
             Item: {
               PK: 'LOBBY_ROOM',
               SK: roomCode,
@@ -218,7 +233,7 @@ export async function handler(event) {
         ),
       ]);
 
-      return json(200, { ok: true, roomCode, roomId, circuitId, totalLaps });
+      return json(200, { ok: true, isHost, roomCode, roomId, circuitId, totalLaps });
     }
 
     if (method === 'POST' && path.endsWith('/lobby/leave')) {
@@ -236,13 +251,16 @@ export async function handler(event) {
           })
         ).catch(() => {});
       }
-      if (roomCode) {
-        await ddb.send(
+      if (roomCode && sessionId) {
+        // Tamu yang keluar tidak boleh menghapus room milik host
+        await sendIfHost(
           new DeleteCommand({
             TableName: TABLE_NAME,
             Key: { PK: 'LOBBY_ROOM', SK: roomCode },
+            ConditionExpression: 'hostSessionId = :sid',
+            ExpressionAttributeValues: { ':sid': sessionId },
           })
-        ).catch(() => {});
+        );
       }
       return json(200, { ok: true });
     }
@@ -294,6 +312,7 @@ export async function handler(event) {
       const pitT = Math.max(0, Math.min(1, Number(body.pitT) || 0));
       // Waktu server saat posisi diterima: klien memproyeksikan posisi ke depan sesuai umur data
       const updatedAt = Date.now();
+      const finishedAt = sanitizeFinishedAt(body.finishedAt, updatedAt);
 
       await ddb.send(
         new PutCommand({
@@ -313,6 +332,7 @@ export async function handler(event) {
             pitState,
             pitT,
             updatedAt,
+            finishedAt,
             ttl: nowSec + 20,
           },
         })
@@ -342,6 +362,7 @@ export async function handler(event) {
           pitState: p.pitState || 'track',
           pitT: p.pitT || 0,
           updatedAt: Number(p.updatedAt) || 0,
+          finishedAt: Number(p.finishedAt) || 0,
         }));
 
       return json(200, { peers, serverNow: Date.now() });
