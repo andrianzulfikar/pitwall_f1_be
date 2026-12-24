@@ -7,7 +7,7 @@ import { RaceRoom } from './rooms/RaceRoom.js';
 import { LobbyRoom } from './rooms/LobbyRoom.js';
 
 const PORT = Number(process.env.PORT ?? 2567);
-const BE_VERSION = '0.0.5';
+const BE_VERSION = '0.0.6';
 
 const app = express();
 const allowedOrigin = process.env.ALLOWED_ORIGIN || '*';
