@@ -54,7 +54,7 @@
 
 ## 9. Testing
 - **FE**: `npx.cmd tsc --noEmit`, `npm.cmd run build`, dan `npm.cmd test` (`test/*.test.ts`, semua wajib lulus).
-- **BE**: `cd game-server && npx.cmd tsc --noEmit`; `cd infra && npx.cmd tsc --noEmit && npm.cmd test` (validasi input lobi).
+- **BE**: `cd game-server && npx.cmd tsc --noEmit`; `cd infra && npx.cmd tsc --noEmit && npm.cmd test` (validasi lobi, isi `/health`, dan versi semua `package.json` + lockfile BE harus sama).
 
 ## 9a. Monitoring & Logging
 - **FE**: `src/core/logger.ts` menyediakan logger terpusat (`debug`, `info`, `warn`, `error`) dengan format JSON terstruktur (`appVersion`, `env`, `requestId`, `message`, tanpa PII) serta penangkap global `window.onerror` dan `window.onunhandledrejection`.
@@ -63,6 +63,7 @@
 ## 10. Tabel Bug
 | # | Tanggal | Versi | Bug | Perbaikan + Tes Regresi |
 |---|---|---|---|---|
+| 19 | 2026-12-24 | BE 0.0.8 | `/health` selalu menampilkan versi 0.0.2 | Versi dibaca dari `package.json`; tes di `infra/test/health.test.mjs` |
 | 18 | 2026-12-24 | FE 0.0.13 | Race Again di room online menumpuk pemain di kotak start yang sama | Slot grid dipasang ulang (`main.ts`); belum ada tes otomatis |
 | 17 | 2026-12-24 | FE 0.0.13 | Penonton mendapat kemudi manual bila sebelumnya sedang di pit | Status pit otomatis dihapus saat masuk room (`main.ts`); belum ada tes otomatis |
 | 16 | 2026-12-24 | FE 0.0.13 | Menutup lobi tidak membatalkan link undangan yang masih menghubungkan | Undangan dibatalkan bila lobi ditutup; tes di `onlineSync.test.ts` |
@@ -85,6 +86,7 @@
 ## 11. Tabel Versi
 | Versi FE | Versi BE | Tanggal | Isi |
 |---|---|---|---|
+| `0.0.13` | `0.0.8` | 2026-12-24 | Versi `/health` ikut `package.json`. |
 | `0.0.13` | `0.0.7` | 2026-12-24 | Fisika mobil baru tanpa bantuan setir, gigi mundur, mobil 3D dan lingkungan baru, AI racing line, 6 sirkuit (baru: Red Bull Ring), balapan malam, kamera Cockpit, panah gas/rem, petunjuk tikungan, balapan online menunggu semua pemain finis, room hanya bisa diubah host. |
 | `0.0.12` | `0.0.6` | 2026-12-24 | Pit per tim (gedung, teluk servis, kru), pit otomatis saat diminta, badge lap pemain, pilihan jumlah lap 1 sampai 30, panel Lainnya, label Safety Car dan Lobby, filter nama pemain di FE. |
 | `0.0.11` | `0.0.5` | 2026-12-22 | Pit tidak menembus gedung, keluar pit mulus, sinkron online, layar putih Mali, i18n ID/EN. |
@@ -106,6 +108,9 @@
 ## 12. Log Operasional
 | Tanggal | Aksi | Env | Repo · versi · commit | Hasil | Task Ruflo |
 |---|---|---|---|---|---|
+| 2026-12-24 | ACC Kay, `code-review high` (0 temuan penting, 2 catatan kecil dibereskan), bump versi, lalu PR ke `main` di kedua repo (FE hanya dokumen) | local, repo | BE 0.0.8 · `fix/health_version`; FE 0.0.13 · `docs/log_2412` | 9/9 tes, tsc OK. Stg masih 0.0.7 sampai deploy BE berikutnya | hlthvr |
+| 2026-12-24 | Deploy BE `stg` (`npm run deploy:stg`, izin Kay): versi `/health` dibaca dari `infra/package.json` | stg | BE 0.0.7 · working tree `fix/health_version` di atas 14283f0 | CDK OK, hanya HealthFn berubah; `/health` menampilkan 0.0.7 (sebelumnya 0.0.2); 9/9 tes. Menunggu ACC Kay | hlthvr |
+| 2026-12-24 | PR BE #10 lalu FE #11 di-merge ke `main`, `master` disamakan dan di-push (izin Kay) | repo | BE 0.0.7 · main 14283f0, master 59e1e34; FE 0.0.13 · main 4251cda, master 746d1ad | OK, `main` dan `master` identik | yknhw9, uidl41, fxmuei, 6y8lqe |
 | 2026-12-24 | ACC Kay untuk stg FE 0.0.13 + BE 0.0.7; merge PR BE #10 lalu FE #11 dan samakan `master` diminta Kay | stg, repo | FE 0.0.13 · `feat/f1_visuals`; BE 0.0.7 · `fix/lobby_room_leave` | ACC | yknhw9, uidl41, fxmuei, 6y8lqe |
 | 2026-12-24 | Deploy web (izin Kay): FE 0.0.13 dengan perbaikan dari kedua code-review (BE tidak berubah) | stg | FE 0.0.13 · 3ba1993 (PR #11) | 3 file diunggah (200), invalidation IECFAXDEJRHYDAT1QIMSMNQ169 selesai, 20/20 file live = dist. Dua Chrome headless: buat room, masuk lewat link, mulai, dan keluar OK. Balapan ulang belum dicoba di stg, menunggu uji Kay dengan dua HP | yknhw9, uidl41 |
 | 2026-12-24 | `code-review high` kedua atas branch: 7 temuan. 6 diperbaiki (bug 14 sampai 18, dua di antaranya digabung di bug 14); 1 tetap ditunda di §11a (`hostSessionId` bisa dipalsukan) | local | FE 0.0.13 · `feat/f1_visuals`; BE 0.0.7 · `fix/lobby_room_leave` | FE 208/208 (4 tes baru gagal di kode sebelumnya), BE 7/7, tsc + build OK, game jalan di Chrome headless. Belum di-deploy, belum diuji dengan dua HP | yknhw9, uidl41 |

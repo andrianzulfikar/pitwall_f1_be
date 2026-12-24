@@ -1,6 +1,6 @@
 {
   "name": "pitwall_f1_be",
-  "version": "0.0.7",
+  "version": "0.0.8",
   "private": true,
   "description": "Pitwall F1 AWS CDK v2 Backend (Free Tier $0/mo first)",
   "scripts": {
