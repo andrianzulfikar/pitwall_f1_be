@@ -4,9 +4,10 @@ import cors from 'cors';
 import { Server } from 'colyseus';
 import { WebSocketTransport } from '@colyseus/ws-transport';
 import { RaceRoom } from './rooms/RaceRoom.js';
+import { LobbyRoom } from './rooms/LobbyRoom.js';
 
 const PORT = Number(process.env.PORT ?? 2567);
-const BE_VERSION = '0.0.2';
+const BE_VERSION = '0.0.5';
 
 const app = express();
 const allowedOrigin = process.env.ALLOWED_ORIGIN || '*';
@@ -28,6 +29,7 @@ const gameServer = new Server({
 });
 
 gameServer.define('monza_race', RaceRoom);
+gameServer.define('pitwall_lobby', LobbyRoom);
 
 gameServer.listen(PORT).then(() => {
   console.log(
