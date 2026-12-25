@@ -15,6 +15,13 @@ export function sanitizeFinishedAt(raw, nowMs) {
   return Number.isFinite(n) && n > nowMs - 7_200_000 ? Math.min(nowMs, n) : 0;
 }
 
+/** Grid start bersama: permutasi id pembalap 1..20; selain itu undefined (field tidak disimpan). */
+export function sanitizeGrid(raw) {
+  const ok = Array.isArray(raw) && raw.length === DRIVER_COUNT && new Set(raw).size === DRIVER_COUNT
+    && raw.every((id) => Number.isInteger(id) && id >= 1 && id <= DRIVER_COUNT);
+  return ok ? raw : undefined;
+}
+
 /** Sama dengan CircuitId di FE src/engine/circuits/index.ts. */
 const CIRCUITS = new Set([
   'monza', 'monaco', 'silverstone', 'spa', 'suzuka', 'redbullring',

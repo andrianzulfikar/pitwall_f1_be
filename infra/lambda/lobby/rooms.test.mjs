@@ -112,3 +112,25 @@ test('Garasi: pembalap, siap, cuaca & waktu diteruskan; nilai rusak jadi default
   const { body } = await post('/lobby/sync', { roomCode: 'ABC', sessionId: 'tamu', driverId: 20 });
   assert.equal(body.peers[0].driverId, 20);
 });
+
+test('Sync: grid & waktu lap formasi diteruskan; grid rusak atau klien lama tidak menyimpan field', async () => {
+  const { sanitizeGrid } = await import('./sanitize.mjs');
+  const grid = Array.from({ length: 20 }, (_, i) => 20 - i);
+  assert.deepEqual(sanitizeGrid(grid), grid);
+  for (const bad of [undefined, 'x', grid.slice(1), [...grid.slice(1), 2], [...grid.slice(1), 21], grid.map(String)]) {
+    assert.equal(sanitizeGrid(bad), undefined);
+  }
+
+  const at = Date.now() - 300_000;
+  const res = await post('/lobby/sync', { roomCode: 'ABC', sessionId: 'host', formationAt: at, grid, gridAt: at + 1000 });
+  const [me] = res.body.peers;
+  assert.deepEqual([me.formationAt, me.gridAt, me.grid], [at, at + 1000, grid]);
+
+  await post('/lobby/sync', { roomCode: 'ABC', sessionId: 'lama' });
+  await post('/lobby/sync', { roomCode: 'ABC', sessionId: 'rusak', grid: [1, 2], gridAt: at });
+  for (const sid of ['lama', 'rusak']) {
+    const item = table.get(`RACE#ABC|${sid}`);
+    assert.ok(!('grid' in item) && !('gridAt' in item), sid);
+    assert.ok(Object.values(item).every((v) => v !== undefined), sid);
+  }
+});

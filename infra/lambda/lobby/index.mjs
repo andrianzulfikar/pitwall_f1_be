@@ -6,7 +6,7 @@ import {
   DeleteCommand,
   UpdateCommand,
 } from '@aws-sdk/lib-dynamodb';
-import { sanitizeCircuit, sanitizeDriverId, sanitizeFinishedAt, sanitizeLaps, sanitizeTimeOfDay, sanitizeWeather } from './sanitize.mjs';
+import { sanitizeCircuit, sanitizeDriverId, sanitizeFinishedAt, sanitizeGrid, sanitizeLaps, sanitizeTimeOfDay, sanitizeWeather } from './sanitize.mjs';
 
 const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({}));
 const TABLE_NAME = process.env.TABLE_NAME || 'PitwallF1-stg';
@@ -320,6 +320,10 @@ export async function handler(event) {
       // Waktu server saat posisi diterima: klien memproyeksikan posisi ke depan sesuai umur data
       const updatedAt = Date.now();
       const finishedAt = sanitizeFinishedAt(body.finishedAt, updatedAt);
+      // Lap formasi: waktu selesai tiap pemain, dan grid yang ditetapkan pemimpin room
+      const formationAt = sanitizeFinishedAt(body.formationAt, updatedAt);
+      const grid = sanitizeGrid(body.grid);
+      const gridAt = sanitizeFinishedAt(body.gridAt, updatedAt);
 
       await ddb.send(
         new PutCommand({
@@ -340,6 +344,9 @@ export async function handler(event) {
             pitT,
             updatedAt,
             finishedAt,
+            formationAt,
+            // DynamoDB menolak undefined, jadi tanpa grid field-nya tidak ada
+            ...(grid && gridAt && { grid, gridAt }),
             driverId: sanitizeDriverId(body.driverId),
             ttl: nowSec + 20,
           },
@@ -371,6 +378,9 @@ export async function handler(event) {
           pitT: p.pitT || 0,
           updatedAt: Number(p.updatedAt) || 0,
           finishedAt: Number(p.finishedAt) || 0,
+          formationAt: Number(p.formationAt) || 0,
+          grid: sanitizeGrid(p.grid),
+          gridAt: Number(p.gridAt) || 0,
           driverId: sanitizeDriverId(p.driverId),
         }));
 
