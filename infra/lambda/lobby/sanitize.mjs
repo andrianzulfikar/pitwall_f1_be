@@ -14,3 +14,30 @@ export function sanitizeFinishedAt(raw, nowMs) {
   const n = Math.round(Number(raw));
   return Number.isFinite(n) && n > nowMs - 7_200_000 ? Math.min(nowMs, n) : 0;
 }
+
+/** Grid start bersama: permutasi id pembalap 1..20; selain itu undefined (field tidak disimpan). */
+export function sanitizeGrid(raw) {
+  const ok = Array.isArray(raw) && raw.length === DRIVER_COUNT && new Set(raw).size === DRIVER_COUNT
+    && raw.every((id) => Number.isInteger(id) && id >= 1 && id <= DRIVER_COUNT);
+  return ok ? raw : undefined;
+}
+
+/** Sama dengan CircuitId di FE src/engine/circuits/index.ts. */
+const CIRCUITS = new Set([
+  'monza', 'monaco', 'silverstone', 'spa', 'suzuka', 'redbullring',
+  'interlagos', 'hungaroring', 'barcelona', 'shanghai', 'singapore', 'bahrain',
+]);
+const WEATHERS = new Set(['dry', 'light', 'heavy']);
+const TIMES_OF_DAY = new Set(['day', 'afternoon', 'night']);
+const DRIVER_COUNT = 20;
+
+const oneOf = (allowed, fallback) => (raw) => (typeof raw === 'string' && allowed.has(raw) ? raw : fallback);
+export const sanitizeCircuit = oneOf(CIRCUITS, 'monza');
+export const sanitizeWeather = oneOf(WEATHERS, 'dry');
+export const sanitizeTimeOfDay = oneOf(TIMES_OF_DAY, 'day');
+
+/** Pembalap pilihan pemain 1..20; 0 = belum memilih (juga untuk klien lama). */
+export function sanitizeDriverId(raw) {
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 1 && n <= DRIVER_COUNT ? n : 0;
+}

@@ -6,11 +6,10 @@ import {
   DeleteCommand,
   UpdateCommand,
 } from '@aws-sdk/lib-dynamodb';
-import { sanitizeFinishedAt, sanitizeLaps } from './sanitize.mjs';
+import { sanitizeCircuit, sanitizeDriverId, sanitizeFinishedAt, sanitizeGrid, sanitizeLaps, sanitizeTimeOfDay, sanitizeWeather } from './sanitize.mjs';
 
 const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({}));
 const TABLE_NAME = process.env.TABLE_NAME || 'PitwallF1-stg';
-const ALLOWED_CIRCUITS = new Set(['monza', 'monaco', 'silverstone', 'spa', 'suzuka', 'redbullring']);
 
 function json(statusCode, body) {
   return {
@@ -39,10 +38,6 @@ function sanitizeCode(raw) {
 function sanitizeId(raw) {
   const s = typeof raw === 'string' ? raw.trim() : '';
   return s.replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
-}
-
-function sanitizeCircuit(raw) {
-  return typeof raw === 'string' && ALLOWED_CIRCUITS.has(raw) ? raw : 'monza';
 }
 
 /** true = tulis berhasil, false = room milik host lain. Error lain tetap dilempar. */
@@ -96,6 +91,8 @@ export async function handler(event) {
             roomCode,
             roomId,
             circuitId,
+            driverId: sanitizeDriverId(body.driverId),
+            ready: body.ready === true,
             ttl: nowSec + 45,
           },
         })
@@ -143,6 +140,8 @@ export async function handler(event) {
           roomCode: u.roomCode || '',
           roomId: u.roomId || '',
           circuitId: u.circuitId || 'monza',
+          driverId: sanitizeDriverId(u.driverId),
+          ready: u.ready === true,
         }));
 
       const rooms = (roomsRes.Items || [])
@@ -158,6 +157,8 @@ export async function handler(event) {
           started: Boolean(r.started),
           startedAt: Number(r.startedAt) || 0,
           totalLaps: sanitizeLaps(r.totalLaps),
+          weather: sanitizeWeather(r.weather),
+          timeOfDay: sanitizeTimeOfDay(r.timeOfDay),
         }));
 
       const invites = (invitesRes.Items || [])
@@ -187,6 +188,8 @@ export async function handler(event) {
       const players = Math.max(1, Math.min(10, Number(body.players || 1) || 1));
       const started = Boolean(body.started);
       const totalLaps = sanitizeLaps(body.totalLaps);
+      const weather = sanitizeWeather(body.weather);
+      const timeOfDay = sanitizeTimeOfDay(body.timeOfDay);
       // Waktu server saat host menekan Mulai Balapan: semua klien menyamakan hitung mundur ke sini
       const startedAt = started ? Date.now() : 0;
 
@@ -211,6 +214,8 @@ export async function handler(event) {
               started,
               startedAt,
               totalLaps,
+              weather,
+              timeOfDay,
               ttl: nowSec + 1800,
             },
           })
@@ -227,6 +232,8 @@ export async function handler(event) {
               roomCode,
               roomId,
               circuitId,
+              driverId: sanitizeDriverId(body.driverId),
+              ready: body.ready === true,
               ttl: nowSec + 45,
             },
           })
@@ -313,6 +320,10 @@ export async function handler(event) {
       // Waktu server saat posisi diterima: klien memproyeksikan posisi ke depan sesuai umur data
       const updatedAt = Date.now();
       const finishedAt = sanitizeFinishedAt(body.finishedAt, updatedAt);
+      // Lap formasi: waktu selesai tiap pemain, dan grid yang ditetapkan pemimpin room
+      const formationAt = sanitizeFinishedAt(body.formationAt, updatedAt);
+      const grid = sanitizeGrid(body.grid);
+      const gridAt = sanitizeFinishedAt(body.gridAt, updatedAt);
 
       await ddb.send(
         new PutCommand({
@@ -333,6 +344,10 @@ export async function handler(event) {
             pitT,
             updatedAt,
             finishedAt,
+            formationAt,
+            // DynamoDB menolak undefined, jadi tanpa grid field-nya tidak ada
+            ...(grid && gridAt && { grid, gridAt }),
+            driverId: sanitizeDriverId(body.driverId),
             ttl: nowSec + 20,
           },
         })
@@ -363,6 +378,10 @@ export async function handler(event) {
           pitT: p.pitT || 0,
           updatedAt: Number(p.updatedAt) || 0,
           finishedAt: Number(p.finishedAt) || 0,
+          formationAt: Number(p.formationAt) || 0,
+          grid: sanitizeGrid(p.grid),
+          gridAt: Number(p.gridAt) || 0,
+          driverId: sanitizeDriverId(p.driverId),
         }));
 
       return json(200, { peers, serverNow: Date.now() });
