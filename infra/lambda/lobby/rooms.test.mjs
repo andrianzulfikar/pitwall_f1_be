@@ -94,3 +94,21 @@ test('Sirkuit room: Red Bull Ring diterima, id tak dikenal jatuh ke Monza', asyn
   await post('/lobby/room', { ...hostRoom, circuitId: 'x<script>' });
   assert.equal(room().circuitId, 'monza');
 });
+
+const state = async () => JSON.parse((await handler({ requestContext: { http: { method: 'GET' } }, rawPath: '/lobby/state' })).body);
+
+test('Garasi: pembalap, siap, cuaca & waktu diteruskan; nilai rusak jadi default', async () => {
+  await post('/lobby/room', { ...hostRoom, circuitId: 'interlagos', weather: 'heavy', timeOfDay: 'night', driverId: 3, ready: true });
+  await post('/lobby/heartbeat', { sessionId: 'tamu', name: 'Tamu', status: 'in_room', roomCode: 'ABC', driverId: 99, ready: 'ya' });
+  let s = await state();
+  assert.deepEqual([s.rooms[0].circuitId, s.rooms[0].weather, s.rooms[0].timeOfDay], ['interlagos', 'heavy', 'night']);
+  const user = (id) => s.users.find((u) => u.sessionId === id);
+  assert.deepEqual([user('host').driverId, user('host').ready, user('tamu').driverId, user('tamu').ready], [3, true, 0, false]);
+
+  await post('/lobby/room', { ...hostRoom, circuitId: '<b>', weather: 'salju', timeOfDay: 7 });
+  s = await state();
+  assert.deepEqual([s.rooms[0].circuitId, s.rooms[0].weather, s.rooms[0].timeOfDay], ['monza', 'dry', 'day']);
+
+  const { body } = await post('/lobby/sync', { roomCode: 'ABC', sessionId: 'tamu', driverId: 20 });
+  assert.equal(body.peers[0].driverId, 20);
+});
