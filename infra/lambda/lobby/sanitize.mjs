@@ -9,6 +9,23 @@ export function sanitizeLaps(raw) {
   return Number.isFinite(n) && n >= 1 ? Math.min(MAX_TOTAL_LAPS, n) : DEFAULT_TOTAL_LAPS;
 }
 
+/** Lap kualifikasi dari host: bulat 1..MAX_QUALI_LAPS, input rusak/kosong = 1. */
+export const MAX_QUALI_LAPS = 5;
+export function sanitizeQualiLaps(raw) {
+  const n = Number(raw);
+  return Number.isInteger(n) && n >= 1 ? Math.min(MAX_QUALI_LAPS, n) : 1;
+}
+
+/** Waktu lap (ms) sampai satu jam; selain itu 0 = tanpa waktu. */
+export function sanitizeLapMs(raw) {
+  return Number.isInteger(raw) && raw > 0 && raw <= 3_600_000 ? raw : 0;
+}
+
+/** Hasil kualifikasi bersama: satu waktu per pembalap (indeks = id - 1); selain itu undefined (field tidak disimpan). */
+export function sanitizeQuali(raw) {
+  return Array.isArray(raw) && raw.length === DRIVER_COUNT ? raw.map(sanitizeLapMs) : undefined;
+}
+
 /** Waktu finis (ms, jam server): tidak boleh di masa depan atau lebih tua dari 2 jam. 0 = belum finis. */
 export function sanitizeFinishedAt(raw, nowMs) {
   const n = Math.round(Number(raw));
