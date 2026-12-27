@@ -6,7 +6,7 @@ import {
   DeleteCommand,
   UpdateCommand,
 } from '@aws-sdk/lib-dynamodb';
-import { sanitizeCircuit, sanitizeDriverId, sanitizeFinishedAt, sanitizeGrid, sanitizeLaps, sanitizeTimeOfDay, sanitizeWeather } from './sanitize.mjs';
+import { sanitizeCircuit, sanitizeDriverId, sanitizeFinishedAt, sanitizeGrid, sanitizeLapMs, sanitizeLaps, sanitizeQuali, sanitizeQualiLaps, sanitizeTimeOfDay, sanitizeWeather } from './sanitize.mjs';
 
 const ddb = DynamoDBDocumentClient.from(new DynamoDBClient({}));
 const TABLE_NAME = process.env.TABLE_NAME || 'PitwallF1-stg';
@@ -157,6 +157,7 @@ export async function handler(event) {
           started: Boolean(r.started),
           startedAt: Number(r.startedAt) || 0,
           totalLaps: sanitizeLaps(r.totalLaps),
+          qualiLaps: sanitizeQualiLaps(r.qualiLaps),
           weather: sanitizeWeather(r.weather),
           timeOfDay: sanitizeTimeOfDay(r.timeOfDay),
         }));
@@ -188,6 +189,7 @@ export async function handler(event) {
       const players = Math.max(1, Math.min(10, Number(body.players || 1) || 1));
       const started = Boolean(body.started);
       const totalLaps = sanitizeLaps(body.totalLaps);
+      const qualiLaps = sanitizeQualiLaps(body.qualiLaps);
       const weather = sanitizeWeather(body.weather);
       const timeOfDay = sanitizeTimeOfDay(body.timeOfDay);
       // Waktu server saat host menekan Mulai Balapan: semua klien menyamakan hitung mundur ke sini
@@ -214,6 +216,7 @@ export async function handler(event) {
               started,
               startedAt,
               totalLaps,
+              qualiLaps,
               weather,
               timeOfDay,
               ttl: nowSec + 1800,
@@ -324,6 +327,9 @@ export async function handler(event) {
       const formationAt = sanitizeFinishedAt(body.formationAt, updatedAt);
       const grid = sanitizeGrid(body.grid);
       const gridAt = sanitizeFinishedAt(body.gridAt, updatedAt);
+      // Kualifikasi: waktu terbaik pemain ini, dan hasil lengkap dari pemimpin room
+      const quali = sanitizeQuali(body.quali);
+      const qualiAt = sanitizeFinishedAt(body.qualiAt, updatedAt);
 
       await ddb.send(
         new PutCommand({
@@ -347,6 +353,8 @@ export async function handler(event) {
             formationAt,
             // DynamoDB menolak undefined, jadi tanpa grid field-nya tidak ada
             ...(grid && gridAt && { grid, gridAt }),
+            ...(quali && qualiAt && { quali, qualiAt }),
+            qualiMs: sanitizeLapMs(body.qualiMs),
             driverId: sanitizeDriverId(body.driverId),
             ttl: nowSec + 20,
           },
@@ -381,6 +389,9 @@ export async function handler(event) {
           formationAt: Number(p.formationAt) || 0,
           grid: sanitizeGrid(p.grid),
           gridAt: Number(p.gridAt) || 0,
+          quali: sanitizeQuali(p.quali),
+          qualiAt: Number(p.qualiAt) || 0,
+          qualiMs: sanitizeLapMs(p.qualiMs),
           driverId: sanitizeDriverId(p.driverId),
         }));
 

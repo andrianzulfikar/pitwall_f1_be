@@ -134,3 +134,20 @@ test('Sync: grid & waktu lap formasi diteruskan; grid rusak atau klien lama tida
     assert.ok(Object.values(item).every((v) => v !== undefined), sid);
   }
 });
+
+test('Kualifikasi: jumlah lap host dan hasilnya diteruskan; nilai rusak atau klien lama aman', async () => {
+  const laps = async (qualiLaps) => {
+    await post('/lobby/room', { ...hostRoom, qualiLaps });
+    return (await state()).rooms[0].qualiLaps;
+  };
+  assert.deepEqual([await laps(3), await laps(99), await laps('x'), await laps(undefined)], [3, 5, 1, 1]);
+
+  const at = Date.now() - 60_000;
+  const quali = Array.from({ length: 20 }, (_, i) => (i === 4 ? 0 : 80_000 + i));
+  const { body } = await post('/lobby/sync', { roomCode: 'QUA', sessionId: 'host', qualiMs: 80_000, quali, qualiAt: at });
+  assert.deepEqual([body.peers[0].qualiMs, body.peers[0].quali, body.peers[0].qualiAt], [80_000, quali, at]);
+
+  await post('/lobby/sync', { roomCode: 'QUA', sessionId: 'rusak', qualiMs: -4, quali: [1], qualiAt: at });
+  const item = table.get('RACE#QUA|rusak');
+  assert.ok(!('quali' in item) && !('qualiAt' in item) && item.qualiMs === 0);
+});
